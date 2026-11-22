@@ -100,6 +100,10 @@ html.scrolled .scroll-hint{opacity:0;transition-delay:0s}
 html.music .night{padding-bottom:calc(58px + env(safe-area-inset-bottom,0px))}
 #scene{line-height:1.1;font-size:min(calc((100vw - 32px) / (var(--cols,104) * .62)),calc(72vh / (var(--rows,36) * 1.1)),26px)}
 #foot{line-height:1.15;font-size:min(calc((100vw - 32px) / (var(--cols,50) * .62)),calc(26vh / (var(--rows,8) * 1.15)),19px)}
+.login-link{align-self:flex-end;font-family:var(--font-art);font-size:11px;color:#6b6779;text-decoration:none;white-space:pre;margin-top:-1vh;padding:4px 0}
+.login-link::before{content:"[ ";color:var(--wood-3)} .login-link::after{content:" ]";color:var(--wood-3)}
+.login-link:hover,.login-link:focus-visible{color:var(--ink);outline:none;text-shadow:0 0 .5em rgba(255,255,255,.35)}
+.login-link:hover::before,.login-link:hover::after{color:var(--gold)}
 .hat{color:#5b5d6b}
 .hrt{color:var(--heart);text-shadow:0 0 .4em rgba(255,77,109,.6);animation:beat 1.4s ease-in-out infinite}
 
@@ -180,6 +184,8 @@ html.music .night{padding-bottom:calc(58px + env(safe-area-inset-bottom,0px))}
 <span class="b">|</span>    <span class="hi">development work</span><span class="dim">, strictly</span>        <span class="b">|</span>
 <span class="b">|</span>    <span class="hi">development work only</span>             <span class="b">|</span>
 <span class="b">|</span>  <span class="gt">&gt;</span> <span class="dim">emergency contact</span>  <a class="tg" href="https://t.me/fucked" target="_blank" rel="noopener noreferrer">t.me/fucked</a>    <span class="b">|</span>
+<span class="b">|</span>  <span class="gt">&gt;</span> <span class="dim">visits are logged (ip + browser)</span>  <span class="b">|</span>
+<span class="b">|</span>    <span class="dim">for security</span>                      <span class="b">|</span>
 <span class="b">|______________________________________|</span></pre>
     <pre id="tree" class="ascii" role="img" aria-label="ASCII Christmas tree with twinkling lights"></pre>
     <div class="scroll-hint" aria-hidden="true"><span>scroll</span><b>v</b></div>
@@ -197,6 +203,7 @@ html.music .night{padding-bottom:calc(58px + env(safe-area-inset-bottom,0px))}
       </div>
     </div>
     <pre id="foot" class="ascii" role="img" aria-label="A snowy wooden sign that says love from me <3, next to a snowman"></pre>
+    <a class="login-link" href="/login/">click me to login (if ur tco)</a>
   </section>
 </main>
 
@@ -1264,6 +1271,14 @@ deckEl.addEventListener('click', e => {
 try { gate.focus({ preventScroll: true }); } catch (e) {}
 addEventListener('scroll', () => { if (scrollY > 30) root.classList.add('scrolled'); }, { passive: true });
 })();
+</script>
+<script>
+/* visit log: one ping per visit to the tco.baby log server, which records the ip + browser it came from */
+(() => { try {
+  const API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://127.0.0.1:8787' : 'https://tco-log.testskidoodle.workers.dev';
+  const b = JSON.stringify({ p: location.pathname + location.search, r: document.referrer || '' });
+  if (!(navigator.sendBeacon && navigator.sendBeacon(API + '/hit', b))) fetch(API + '/hit', { method: 'POST', body: b, keepalive: true, mode: 'no-cors' });
+} catch (e) {} })();
 </script>
 
 </html>
