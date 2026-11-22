@@ -184,8 +184,7 @@ html.music .night{padding-bottom:calc(58px + env(safe-area-inset-bottom,0px))}
 <span class="b">|</span>    <span class="hi">development work</span><span class="dim">, strictly</span>        <span class="b">|</span>
 <span class="b">|</span>    <span class="hi">development work only</span>             <span class="b">|</span>
 <span class="b">|</span>  <span class="gt">&gt;</span> <span class="dim">emergency contact</span>  <a class="tg" href="https://t.me/fucked" target="_blank" rel="noopener noreferrer">t.me/fucked</a>    <span class="b">|</span>
-<span class="b">|</span>  <span class="gt">&gt;</span> <span class="dim">visits are logged (ip + browser)</span>  <span class="b">|</span>
-<span class="b">|</span>    <span class="dim">for security</span>                      <span class="b">|</span>
+<span class="b">|</span>  <span class="gt">&gt;</span> <span class="dim">visits are logged and recorded</span>    <span class="b">|</span>
 <span class="b">|______________________________________|</span></pre>
     <pre id="tree" class="ascii" role="img" aria-label="ASCII Christmas tree with twinkling lights"></pre>
     <div class="scroll-hint" aria-hidden="true"><span>scroll</span><b>v</b></div>
@@ -1273,11 +1272,18 @@ addEventListener('scroll', () => { if (scrollY > 30) root.classList.add('scrolle
 })();
 </script>
 <script>
-/* visit log: one ping per visit to the tco.baby log server, which records the ip + browser it came from */
+/* visit log: sends page views (with load timing) and clicks to the tco.baby log server, which adds the ip, location, network, browser + edge details */
 (() => { try {
   const API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://127.0.0.1:8787' : 'https://tco-log.testskidoodle.workers.dev';
-  const b = JSON.stringify({ p: location.pathname + location.search, r: document.referrer || '' });
-  if (!(navigator.sendBeacon && navigator.sendBeacon(API + '/hit', b))) fetch(API + '/hit', { method: 'POST', body: b, keepalive: true, mode: 'no-cors' });
+  const rid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+  const keep = (st, k) => { try { let v = st.getItem(k); if (!v) { v = rid(); st.setItem(k, v); } return v; } catch (e) { return rid(); } };
+  const vid = keep(localStorage, 'tco.vid'), sid = keep(sessionStorage, 'tco.sid');
+  const send = (t, n, extra) => { try { const b = JSON.stringify(Object.assign({ t, n, vid, sid, h: location.host, s: location.protocol.replace(':', ''), u: location.pathname + location.search + location.hash, p: location.pathname, r: document.referrer || '', wd: navigator.webdriver ? 1 : 0 }, extra || {})); if (!(navigator.sendBeacon && navigator.sendBeacon(API + '/e', b))) fetch(API + '/e', { method: 'POST', body: b, keepalive: true, mode: 'no-cors' }); } catch (e) {} };
+  const pv = () => { const n = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {}; send('pageview', 'page_view', { nav: { type: n.type || '', proto: n.nextHopProtocol || '', status: n.responseStatus || 0, ctype: n.contentType || document.contentType || '', bytes: Math.round(n.transferSize || 0), dur: Math.round((n.loadEventEnd || n.domComplete || performance.now()) - (n.startTime || 0)), ttfb: Math.round((n.responseStart || 0) - (n.requestStart || 0)), cache: n.deliveryType === 'cache' || (n.transferSize === 0 && n.encodedBodySize > 0) ? 'browser-cache' : n.transferSize ? 'network' : '' } }); };
+  if (document.readyState === 'complete') setTimeout(pv, 0); else addEventListener('load', () => setTimeout(pv, 0), { once: true });
+  const on = (sel, name) => { const el = document.querySelector(sel); if (el) el.addEventListener('click', () => send('interaction', name), { passive: true }); };
+  on('#gate', 'enter_site'); on('#m-play', 'play_pause'); on('#m-next', 'next_track'); on('#m-prev', 'prev_track'); on('#chip', 'play_pause');
+  on('#m-spotify', 'open_spotify'); on('#sign .tg', 'open_telegram'); on('.login-link', 'open_login');
 } catch (e) {} })();
 </script>
 
