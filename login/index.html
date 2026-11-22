@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TCO · login</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=VT323&display=swap">
+<style>
+/* Same look as tco.baby: black screen, ASCII boxes with snowy tops and wooden sides, RGB text, falling ASCII snow. */
+:root{
+  color-scheme:dark;
+  --bg:#000; --ink:#f4f2ff; --muted:#8e8a9c; --faint:#4a4656;
+  --font-art:"JetBrains Mono","Cascadia Mono",Consolas,Menlo,"DejaVu Sans Mono",monospace;
+  --font-term:"VT323","JetBrains Mono",Consolas,monospace;
+  --snow:#eef3ff; --snow-2:#b7c1d8; --snow-3:#6b7489;
+  --pine:#3fd068; --wood:#c08552; --wood-2:#85562f;
+  --gold:#ffd166; --red:#ff5c6c; --heart:#ff4d6d;
+  --fs:13px; --l:calc(var(--fs) * 1.4);
+}
+@media (max-width:760px){:root{--fs:11.5px}}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+html{overflow-x:hidden}
+body{font-family:var(--font-art);font-size:var(--fs);line-height:var(--l);-webkit-font-smoothing:antialiased;min-height:100vh;min-height:100svh}
+::selection{background:#3a2c4e}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+#snow{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#crt{position:fixed;inset:0;z-index:40;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.028) 0 1px,transparent 1px 3px);animation:flick 6s steps(1) infinite}
+@keyframes flick{0%,100%{opacity:1}47%{opacity:.75}48%{opacity:1}83%{opacity:.85}84%{opacity:1}}
+main{position:relative;z-index:1;padding:max(18px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) max(18px,env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
+
+/* ---------- ASCII box ---------- */
+.box{position:relative;padding:0 2ch;background:rgba(0,0,0,.72)}
+.box::before,.box::after{content:var(--bars,none);position:absolute;top:var(--l);bottom:0;width:1ch;overflow:hidden;white-space:pre;color:var(--wood);line-height:var(--l);pointer-events:none}
+.box::before{left:0}.box::after{right:0}
+.top{display:block;margin:0 -2ch;height:var(--l);white-space:pre;overflow:hidden;color:var(--snow)}
+.top>span{display:inline-block;animation:drift 4s steps(8) infinite}
+@keyframes drift{to{transform:translateX(-8ch)}}
+.bot{display:block;margin:0 -1ch;height:var(--l);white-space:pre;overflow:hidden;color:var(--wood)}
+.ln{display:block;white-space:pre;min-height:var(--l)}
+.gt{color:var(--gold)} .dim{color:var(--muted)} .faint{color:var(--faint)} .hi{color:var(--ink)} .ok{color:var(--pine)} .bad{color:var(--red)} .wood{color:var(--wood)}
+.ttl{color:var(--gold)}
+.ttl b{font-weight:400;color:var(--ink)}
+.rgb{color:transparent;background:linear-gradient(90deg,#ff4d4d,#ffd23f,#3dff86,#3dd2ff,#7a5cff,#ff4dd8,#ff4d4d) 0 0/200% 100%;-webkit-background-clip:text;background-clip:text;animation:rgbtext 4s linear infinite}
+@keyframes rgbtext{to{background-position:200% 0}}
+.btn{color:var(--muted);white-space:pre}
+.btn::before{content:"[ ";color:var(--wood-2)} .btn::after{content:" ]";color:var(--wood-2)}
+.btn:hover,.btn:focus-visible{color:var(--ink);outline:none}
+.btn:focus-visible{text-decoration:underline;text-underline-offset:4px}
+.cur{display:inline-block;animation:blink 1.06s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* ---------- wordmark ---------- */
+.tco{display:block;height:auto;overflow:visible;margin:0 auto}
+
+/* ---------- login ---------- */
+#login{min-height:calc(100svh - 36px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .7s ease,filter .7s ease,transform .7s ease}
+#login.leave{opacity:0;filter:blur(10px);transform:scale(1.04)}
+#login .tco{width:min(78vw,300px,24vh)}
+.kicker{font-family:var(--font-term);font-size:clamp(20px,3.2vw,28px);letter-spacing:.18em;color:var(--muted);text-align:center;min-height:1.2em}
+.term{width:min(100%,46ch)}
+.term input{font:inherit;color:var(--ink);background:transparent;border:0;outline:none;padding:0;margin:0;width:22ch;height:var(--l);line-height:var(--l);vertical-align:top;caret-color:var(--gold);border-radius:0}
+.term input::placeholder{color:#3a3746}
+.term input:focus{background:rgba(255,209,102,.07)}
+.term label{cursor:text}
+@media (max-width:760px){.term input{font-size:16px;width:17ch}}  /* 16px stops phones zooming in */
+#status{white-space:pre}
+.shake{animation:shake .45s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+.back{color:var(--muted);text-decoration:none;font-size:12px}
+.back:hover{color:var(--ink)}
+.notice{color:var(--faint);font-size:11px;text-align:center;max-width:46ch}
+
+/* ---------- panel ---------- */
+#panel{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.reveal{opacity:0;transform:translateY(12px)}
+.reveal.in{animation:rise .8s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+.phead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 24px}
+.brand{display:flex;align-items:flex-end;gap:16px}
+.brand .tco{width:clamp(120px,16vw,170px);margin:0}
+.ptitle{font-family:var(--font-term);font-size:clamp(28px,4vw,44px);line-height:1;letter-spacing:.04em;text-shadow:0 0 14px rgba(255,255,255,.35)}
+.psub{color:var(--muted);font-size:11.5px}
+.pbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;color:var(--muted)}
+.live{color:var(--pine);text-shadow:0 0 .5em rgba(63,208,104,.7);animation:pulse 1.6s ease-in-out infinite}
+.live.off{color:var(--red);text-shadow:0 0 .5em rgba(255,92,108,.7)}
+@keyframes pulse{50%{opacity:.35}}
+
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.tile .num{font-family:var(--font-term);font-size:calc(var(--l) * 1.9);height:calc(var(--l) * 2);line-height:calc(var(--l) * 2);white-space:nowrap;overflow:hidden}
+.tile.alert .num{color:var(--red);text-shadow:0 0 .4em rgba(255,92,108,.6)}
+.grid2{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px}
+.grid2.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media (max-width:980px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.grid2,.grid2.even{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+pre.ascii{margin:0;font:inherit;line-height:var(--l);white-space:pre;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+.ax{color:var(--faint)}
+.hdr{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px}
+.grep{color:var(--muted);white-space:pre}
+.grep input{font:inherit;color:var(--ink);background:transparent;border:0;outline:none;padding:0;width:20ch;height:var(--l);line-height:var(--l);vertical-align:top;caret-color:var(--gold)}
+.grep input:focus{background:rgba(255,209,102,.07)}
+@media (max-width:760px){.grep input{font-size:16px}}
+
+.table{overflow-x:auto;scrollbar-width:thin}
+.cols{display:grid;grid-template-columns:15ch 16ch 22ch 19ch 9ch minmax(12ch,1fr) 9ch;column-gap:1ch;min-width:112ch;text-align:left;width:100%;white-space:pre}
+.cols>span{overflow:hidden;text-overflow:ellipsis}
+.thead{color:var(--gold)}
+.rule{color:var(--faint);white-space:pre;overflow:hidden;min-width:112ch}
+.row .rl{color:var(--snow-2);border-radius:0}
+.row .rl:hover,.row .rl:focus-visible{color:var(--ink);background:rgba(255,255,255,.05);outline:none}
+.row.open .rl{color:var(--ink);background:rgba(255,209,102,.06)}
+.row .ip{color:var(--ink)}
+.row.you .fl{color:var(--gold)}
+.row.bot .rl{color:#6b6779}
+.row.new .rl{animation:newrow 3s ease-out}
+@keyframes newrow{0%{background:rgba(63,208,104,.28)}100%{background:transparent}}
+.det{padding:2px 0 8px 2ch;min-width:112ch;color:var(--muted)}
+.dl{display:grid;grid-template-columns:16ch minmax(0,1fr);white-space:pre-wrap;word-break:break-all}
+.dk{color:var(--wood);white-space:pre}
+.dv{color:var(--snow-2)}
+.det .btn{margin-top:4px}
+.empty{color:var(--muted);padding:6px 0;white-space:pre-wrap}
+.foot{margin-top:6px}
+#toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;z-index:50;background:rgba(0,0,0,.88);border:1px dashed var(--faint);padding:6px 12px;white-space:pre;transition:opacity .25s ease,transform .25s ease;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media (prefers-reduced-motion:reduce){
+  .cur,.live,#crt,.top>span,.rgb{animation:none}
+  .reveal{opacity:1;transform:none}
+  .reveal.in{animation:none}
+  #login{transition:none}
+}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div id="crt" aria-hidden="true"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<main>
+  <!-- ================= login ================= -->
+  <section id="login" aria-labelledby="login-h">
+    <h1 id="login-h" class="sr">TCO login</h1>
+    <svg id="tco-a" class="tco" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+    <div class="kicker" id="kicker" aria-hidden="true"></div>
+    <form id="lf" class="box term" autocomplete="on" novalidate>
+      <i class="top" aria-hidden="true"></i>
+      <span class="ln dim" data-type="tco.baby secure shell v1.0"></span>
+      <span class="ln dim" data-type="restricted :: tco only"></span>
+      <span class="ln"> </span>
+      <label class="ln" for="u"><span class="gt">&gt;</span> login    <span class="wood">[</span><input id="u" name="username" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="100" placeholder="______________________"><span class="wood">]</span></label>
+      <label class="ln" for="p"><span class="gt">&gt;</span> password <span class="wood">[</span><input id="p" name="password" type="password" autocomplete="current-password" maxlength="200" placeholder="______________________"><span class="wood">]</span></label>
+      <span class="ln"> </span>
+      <span class="ln"><button id="go" class="btn" type="submit">enter</button>  <span id="status" class="dim" aria-live="polite"></span></span>
+      <i class="bot" aria-hidden="true"></i>
+    </form>
+    <p class="notice">visits to tco.baby are logged (ip + browser) for security</p>
+    <a class="back" href="/">&lt; back to tco.baby</a>
+  </section>
+
+  <!-- ================= panel ================= -->
+  <section id="panel" aria-labelledby="ptitle" hidden>
+    <header class="phead reveal">
+      <div class="brand">
+        <svg id="tco-b" class="tco" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+        <div>
+          <h1 class="ptitle"><span id="ptitle">visitor panel</span><span class="cur" aria-hidden="true">_</span></h1>
+          <div class="psub" id="psub">logged in as admin</div>
+        </div>
+      </div>
+      <div class="pbar">
+        <span><span id="live" class="live">●</span> <span id="livetxt">live</span></span>
+        <span id="clock"></span>
+        <span id="next" class="faint"></span>
+        <button id="refresh" class="btn" type="button">refresh</button>
+        <button id="exit" class="btn" type="button">exit</button>
+      </div>
+    </header>
+
+    <div class="tiles">
+      <div class="box tile reveal"><i class="top"></i><span class="ln dim">visits</span><div class="num rgb" id="t-total">0</div><span class="ln faint">last 30 days</span><i class="bot"></i></div>
+      <div class="box tile reveal"><i class="top"></i><span class="ln dim">unique ips</span><div class="num rgb" id="t-unique">0</div><span class="ln faint">last 30 days</span><i class="bot"></i></div>
+      <div class="box tile reveal"><i class="top"></i><span class="ln dim">today</span><div class="num rgb" id="t-today">0</div><span class="ln faint" id="t-today-sub">since midnight</span><i class="bot"></i></div>
+      <div class="box tile reveal"><i class="top"></i><span class="ln dim">last 24h</span><div class="num rgb" id="t-24">0</div><span class="ln faint" id="t-24-sub">rolling</span><i class="bot"></i></div>
+      <div class="box tile reveal" id="tile-fail"><i class="top"></i><span class="ln dim">failed logins</span><div class="num rgb" id="t-fail">0</div><span class="ln faint">last 24h</span><i class="bot"></i></div>
+    </div>
+
+    <div class="grid2">
+      <div class="box reveal"><i class="top"></i><span class="ln ttl">&gt; <b>visits / hour</b> · last 24h</span><pre class="ascii" id="ch24" aria-label="Visits per hour, last 24 hours"></pre><i class="bot"></i></div>
+      <div class="box reveal"><i class="top"></i><span class="ln ttl">&gt; <b>visits / day</b> · last 14d</span><pre class="ascii" id="ch14" aria-label="Visits per day, last 14 days"></pre><i class="bot"></i></div>
+    </div>
+
+    <div class="grid2 even">
+      <div class="box reveal"><i class="top"></i><span class="ln ttl">&gt; <b>top countries</b> · 30d</span><pre class="ascii" id="countries"></pre><i class="bot"></i></div>
+      <div class="box reveal"><i class="top"></i><span class="ln ttl">&gt; <b>browsers / os</b> · <span id="cl-n">loaded visits</span></span><pre class="ascii" id="clients"></pre><i class="bot"></i></div>
+    </div>
+
+    <div class="box reveal">
+      <i class="top"></i>
+      <div class="hdr"><span class="ln ttl">&gt; <b>visitor log</b> · <span id="shown" class="dim"></span></span><label class="grep" for="q">grep [<input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="ip, city, browser...">]</label></div>
+      <div class="table" id="table">
+        <div class="cols thead" aria-hidden="true"><span>time</span><span>ip</span><span>location</span><span>browser / os</span><span>page</span><span>came from</span><span>flags</span></div>
+        <div class="rule" aria-hidden="true"></div>
+        <div id="rows"></div>
+      </div>
+      <span class="ln"><button id="more" class="btn" type="button">load older</button></span>
+      <i class="bot"></i>
+    </div>
+
+    <div class="grid2 even">
+      <div class="box reveal"><i class="top"></i><span class="ln ttl">&gt; <b>login attempts</b> · latest</span><pre class="ascii" id="logins"></pre><i class="bot"></i></div>
+      <div class="box reveal"><i class="top"></i><span class="ln ttl">&gt; <b>about this log</b></span>
+        <span class="ln dim">logged per visit: ip, user agent, page,</span>
+        <span class="ln dim">referrer, language, approx location + network</span>
+        <span class="ln dim">(from the ip). entries auto-delete after 30d.</span>
+        <span class="ln faint">click a row for details · double-click an ip to copy</span>
+        <i class="bot"></i></div>
+    </div>
+
+    <pre class="ascii foot reveal" id="foot" aria-hidden="true"></pre>
+  </section>
+</main>
+
+<script>
+(() => {
+'use strict';
+/* The logging server (a Cloudflare Worker). Locally it talks to `wrangler dev`. */
+const API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://127.0.0.1:8787' : 'https://tco-log.testskidoodle.workers.dev';
+const root = document.documentElement;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const R = Math.random;
+const hex = (h, s, l) => { s /= 100; l /= 100; const a = s * Math.min(l, 1 - l); const f = n => { const k = (n + h / 30) % 12; const c = l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); return Math.round(c * 255).toString(16).padStart(2, '0'); }; return '#' + f(0) + f(8) + f(4); };
+const hue = v => ((v % 360) + 360) % 360;
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = n => Number(n || 0).toLocaleString('en-US');
+const store = { get(k) { try { return JSON.parse(sessionStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del(k) { try { sessionStorage.removeItem(k); } catch (e) {} } };
+
+/* ---------- ASCII box chrome: wooden sides, snowy tops, plank bottoms ---------- */
+root.style.setProperty('--bars', '"' + '|\\A'.repeat(800) + '"');
+function chrome(scope) {
+  scope.querySelectorAll('.top:not([data-f])').forEach(el => { el.dataset.f = 1; el.innerHTML = '<span>' + '.-~~-.__'.repeat(64) + '</span>'; });
+  scope.querySelectorAll('.bot:not([data-f])').forEach(el => { el.dataset.f = 1; el.textContent = '_'.repeat(500); });
+}
+chrome(document);
+$$('.rule').forEach(el => { el.textContent = '-'.repeat(400); });
+
+/* ---------- one animation loop for everything ---------- */
+const jobs = new Set(), tickers = [];
+const job = fn => { jobs.add(fn); };
+const every = (ms, fn) => { const t = { ms, last: 0, fn, on: true }; tickers.push(t); return t; };
+function loop(now) {
+  for (const j of jobs) { let done = true; try { done = j(now); } catch (e) {} if (done) jobs.delete(j); }
+  for (const t of tickers) if (t.on && now - t.last >= t.ms) { t.last = now; t.fn(now); }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+const GL = '!<>-_\\/[]{}=+*^?#%@$&0123456789abcdef';
+function scramble(el, text, dur = 520, delay = 0) {
+  text = String(text);
+  if (reduce) { el.textContent = text; return; }
+  const t0 = performance.now() + delay; let last = 0;
+  el.textContent = delay > 0 ? ' '.repeat(text.length) : text.replace(/\S/g, () => GL[(R() * GL.length) | 0]);
+  job(now => {
+    if (now < t0) return false;
+    const t = (now - t0) / dur;
+    if (t >= 1) { el.textContent = text; return true; }
+    if (now - last < 45) return false; last = now;
+    const k = Math.floor(t * text.length); let s = text.slice(0, k);
+    for (let i = k; i < text.length; i++) s += text[i] === ' ' ? ' ' : GL[(R() * GL.length) | 0];
+    el.textContent = s; return false;
+  });
+}
+function typeIn(el, text, cps = 38, delay = 0) {
+  return new Promise(res => {
+    if (reduce) { el.textContent = text; res(); return; }
+    const t0 = performance.now() + delay; el.textContent = '';
+    job(now => {
+      if (now < t0) return false;
+      const n = Math.min(text.length, Math.floor((now - t0) / 1000 * cps));
+      el.textContent = text.slice(0, n);
+      if (n >= text.length) { res(); return true; }
+      return false;
+    });
+  });
+}
+function countTo(el, to, dur = 1000) {
+  const from = Number(el.dataset.v || 0); el.dataset.v = to;
+  if (reduce || from === to) { el.textContent = fmt(to); return; }
+  const t0 = performance.now();
+  job(now => { const t = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - t, 3); el.textContent = fmt(Math.round(from + (to - from) * e)); return t >= 1; });
+}
+let toastT;
+function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 1800); }
+
+/* ---------- RGB "TCO" wordmark (same art as the home page) ---------- */
+const TCO = `
+▄▄▄█████▓ ▄████▄   ▒█████
+▓  ██▒ ▓▒▒██▀ ▀█  ▒██▒  ██▒
+▒ ▓██░ ▒░▒▓█    ▄ ▒██░  ██▒
+░ ▓██▓ ░ ▒▓▓▄ ▄██▒▒██   ██░
+  ▒██▒ ░ ▒ ▓███▀ ░░ ████▓▒░
+  ▒ ░░   ░ ░▒ ▒  ░░ ▒░▒░▒░
+    ░      ░  ▒     ░ ▒ ▒░
+  ░      ░        ░ ░ ░ ▒
+         ░ ░          ░ ░
+         ░`.split('\n').filter(l => l.trim());
+function buildTCO(svg, p) {
+  const CW = 8, CH = 16, P = 18;
+  const cols = Math.max(...TCO.map(l => [...l].length)), rows = TCO.length, W = cols * CW, H = rows * CH;
+  const fills = { '▓': `url(#${p}d)`, '▒': `url(#${p}m)`, '░': `url(#${p}l)` };
+  let rects = '';
+  TCO.forEach((line, r) => {
+    const ch = [...line];
+    for (let c = 0; c < ch.length;) {
+      let e = c; while (e + 1 < ch.length && ch[e + 1] === ch[c]) e++;
+      const x = c * CW, w = (e - c + 1) * CW, y = r * CH, k = ch[c];
+      if (k === '█') rects += `<rect x="${x}" y="${y}" width="${w}" height="${CH}"/>`;
+      else if (k === '▄') rects += `<rect x="${x}" y="${y + CH / 2}" width="${w}" height="${CH / 2}"/>`;
+      else if (k === '▀') rects += `<rect x="${x}" y="${y}" width="${w}" height="${CH / 2}"/>`;
+      else if (fills[k]) rects += `<rect x="${x}" y="${y}" width="${w}" height="${CH}" fill="${fills[k]}"/>`;
+      c = e + 1;
+    }
+  });
+  let stops = '';
+  for (let k = 0; k <= 12; k++) stops += `<stop offset="${(k / 12).toFixed(4)}" stop-color="${hex(k * 30 % 360, 100, 62)}"/>`;
+  const gx = W, gy = Math.round(H * 0.6), box = `x="${-P}" y="${-P}" width="${W + 2 * P}" height="${H + 2 * P}"`;
+  svg.setAttribute('viewBox', `${-P} ${-P} ${W + 2 * P} ${H + 2 * P}`);
+  svg.innerHTML = `<defs>
+    <pattern id="${p}l" width="4" height="8" patternUnits="userSpaceOnUse" shape-rendering="crispEdges"><rect width="2" height="2" fill="#fff"/><rect x="2" y="4" width="2" height="2" fill="#fff"/></pattern>
+    <pattern id="${p}m" width="4" height="4" patternUnits="userSpaceOnUse" shape-rendering="crispEdges"><rect width="2" height="2" fill="#fff"/><rect x="2" y="2" width="2" height="2" fill="#fff"/></pattern>
+    <pattern id="${p}d" width="4" height="8" patternUnits="userSpaceOnUse" shape-rendering="crispEdges"><rect width="4" height="8" fill="#fff"/><rect x="2" width="2" height="2" fill="#000"/><rect y="4" width="2" height="2" fill="#000"/></pattern>
+    <linearGradient id="${p}rgb" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${gx}" y2="${gy}" spreadMethod="repeat">${stops}
+      <animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="${gx} ${gy}" dur="${reduce ? 14 : 5}s" repeatCount="indefinite"/></linearGradient>
+    <mask id="${p}mask" maskUnits="userSpaceOnUse" ${box}><g fill="#fff" shape-rendering="crispEdges">${rects}</g></mask>
+    <filter id="${p}glow" filterUnits="userSpaceOnUse" ${box}><feGaussianBlur in="SourceGraphic" stdDeviation="2.6" result="a"/><feGaussianBlur in="SourceGraphic" stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="a"/></feMerge></filter>
+  </defs>
+  <g filter="url(#${p}glow)" opacity=".75"><rect width="${W}" height="${H}" fill="url(#${p}rgb)" mask="url(#${p}mask)"/></g>
+  <rect width="${W}" height="${H}" fill="url(#${p}rgb)" mask="url(#${p}mask)"/>`;
+}
+buildTCO($('#tco-a'), 'ta-');
+buildTCO($('#tco-b'), 'tb-');
+
+/* ---------- ASCII snowfall (behind the boxes) ---------- */
+const snowEl = $('#snow'), sx = snowEl.getContext('2d');
+const SNOW_COL = ['#2d313c', '#6f7891', '#dfe6f7'], FL = [];
+let cols = 0, rowsN = 0, CWc = 9, CHc = 18;
+const flake = (f, anywhere) => { const d = R(), layer = d < 0.55 ? 0 : d < 0.87 ? 1 : 2; f.layer = layer; f.x = R() * cols; f.y = anywhere ? R() * rowsN : -1 - R() * 4; f.v = [1.4, 2.4, 3.9][layer] * (0.8 + R() * 0.4) * (reduce ? 0.5 : 1); f.ph = R() * 6.3; f.ch = layer === 0 ? '.' : layer === 1 ? (R() < 0.5 ? '+' : '*') : '*'; return f; };
+function snowResize() {
+  const dpr = Math.min(2, devicePixelRatio || 1), w = innerWidth, h = innerHeight;
+  snowEl.width = Math.round(w * dpr); snowEl.height = Math.round(h * dpr); sx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const fs = w < 640 ? 12 : 15; CWc = fs * 0.6; CHc = fs * 1.2; cols = Math.ceil(w / CWc); rowsN = Math.ceil(h / CHc);
+  sx.font = fs + 'px "JetBrains Mono", Consolas, Menlo, monospace'; sx.textBaseline = 'top';
+  const n = Math.round(cols * rowsN * (reduce ? 0.004 : 0.009));
+  while (FL.length < n) FL.push(flake({}, true));
+  FL.length = n;
+}
+snowResize(); addEventListener('resize', snowResize);
+let lastSnow = 0;
+every(33, now => {
+  const t = now / 1000, dt = Math.min(0.1, (now - (lastSnow || now)) / 1000); lastSnow = now;
+  sx.clearRect(0, 0, innerWidth, innerHeight);
+  for (const f of FL) {
+    f.y += f.v * dt; f.x += (Math.sin(t * 0.7 + f.ph) * 0.7 - 0.3) * dt * (0.5 + f.layer * 0.4);
+    if (f.y > rowsN + 1) flake(f, false);
+    if (f.x < 0) f.x += cols; else if (f.x >= cols) f.x -= cols;
+    sx.fillStyle = SNOW_COL[f.layer]; sx.fillText(f.ch, Math.round(f.x) * CWc, Math.round(f.y) * CHc);
+  }
+});
+
+/* ---------- server calls ---------- */
+let TOKEN = null;
+async function api(path, opts = {}) {
+  const headers = Object.assign({}, opts.headers || {});
+  if (TOKEN) headers.Authorization = 'Bearer ' + TOKEN;
+  const r = await fetch(API + path, Object.assign({}, opts, { headers, cache: 'no-store' }));
+  let j = null; try { j = await r.json(); } catch (e) {}
+  return { status: r.status, j: j || {} };
+}
+(function logVisit() { // this page counts as a visit too
+  try { const b = JSON.stringify({ p: location.pathname, r: document.referrer || '' }); if (!(navigator.sendBeacon && navigator.sendBeacon(API + '/hit', b))) fetch(API + '/hit', { method: 'POST', body: b, keepalive: true, mode: 'no-cors' }); } catch (e) {}
+})();
+
+/* ================= login ================= */
+const lf = $('#lf'), uIn = $('#u'), pIn = $('#p'), stEl = $('#status');
+const SPIN = '|/-\\';
+let busy = false, spinTk = null;
+function status(text, cls, fx) { stEl.className = cls || 'dim'; if (fx === 'scramble') scramble(stEl, text, 600); else stEl.textContent = text; }
+function spinStart(label) { let i = 0; spinTk = every(90, () => { stEl.className = 'gt'; stEl.textContent = '[' + SPIN[i++ % 4] + '] ' + label; }); }
+function spinStop() { if (spinTk) spinTk.on = false; spinTk = null; }
+function shake() { lf.classList.remove('shake'); void lf.offsetWidth; lf.classList.add('shake'); }
+
+async function intro() {
+  typeIn($('#kicker'), 'restricted area', 16, 150);
+  for (const el of $$('#lf [data-type]')) await typeIn(el, el.dataset.type, 55, 120);
+  status('awaiting credentials', 'dim');
+}
+
+lf.addEventListener('submit', async e => {
+  e.preventDefault();
+  if (busy) return;
+  const u = uIn.value.trim(), p = pIn.value;
+  if (!u) { status('enter your login', 'bad'); shake(); uIn.focus(); return; }
+  if (!p) { status('enter your password', 'bad'); shake(); pIn.focus(); return; }
+  busy = true; spinStart('authenticating');
+  let r;
+  try { r = await api('/api/login', { method: 'POST', body: JSON.stringify({ u, p }) }); } catch (err) { r = { status: 0, j: {} }; }
+  await new Promise(res => setTimeout(res, reduce ? 0 : 450));
+  spinStop(); busy = false;
+  if (r.status === 200 && r.j.token) { store.set('tco.s', { t: r.j.token, e: r.j.exp }); TOKEN = r.j.token; granted(); return; }
+  pIn.value = '';
+  if (r.status === 401) { status('ACCESS DENIED · ' + r.j.left + ' tries left', 'bad', 'scramble'); shake(); pIn.focus(); }
+  else if (r.status === 429) { status('LOCKED · try again in ' + Math.max(1, Math.ceil((r.j.retry || 900) / 60)) + ' min', 'bad', 'scramble'); shake(); }
+  else if (r.status === 503) { status('panel not set up yet (no password)', 'bad'); }
+  else { status('server unreachable · try again', 'bad'); }
+});
+[uIn, pIn].forEach(el => el.addEventListener('input', () => { if (stEl.classList.contains('bad')) status('awaiting credentials', 'dim'); }));
+
+function granted() {
+  status('ACCESS GRANTED', 'ok', 'scramble');
+  setTimeout(() => { $('#login').classList.add('leave'); }, reduce ? 0 : 700);
+  setTimeout(openPanel, reduce ? 0 : 1350);
+}
+
+/* ================= panel ================= */
+const S = { rows: [], ids: new Set(), me: '', total: 0, unique: 0, hours: [], countries: [], logins: [], fails24: 0, q: '', more: true, loading: false, open: new Set(), nextAt: 0 };
+const REFRESH_MS = 15000, PAGE = 150;
+let refreshTimer = null, panelOn = false;
+
+function openPanel() {
+  $('#login').hidden = true; $('#panel').hidden = false; panelOn = true;
+  window.scrollTo(0, 0);
+  $$('#panel .reveal').forEach((el, i) => { el.style.animationDelay = (reduce ? 0 : i * 80) + 'ms'; el.classList.add('in'); });
+  typeIn($('#ptitle'), 'visitor panel', 16, 200);
+  drawFoot();
+  refresh(true);
+  clearInterval(refreshTimer); refreshTimer = setInterval(() => refresh(false), REFRESH_MS);
+}
+function backToLogin(msg) {
+  panelOn = false; clearInterval(refreshTimer); TOKEN = null; store.del('tco.s');
+  S.rows = []; S.ids.clear(); S.open.clear(); $('#rows').innerHTML = '';
+  $('#panel').hidden = true; const L = $('#login'); L.hidden = false; L.classList.remove('leave');
+  $$('#lf [data-type]').forEach(el => { if (!el.textContent) el.textContent = el.dataset.type; });
+  if (!$('#kicker').textContent) $('#kicker').textContent = 'restricted area';
+  pIn.value = ''; status(msg, 'dim'); uIn.focus();
+}
+
+/* header: clock, live light, refresh countdown, spinner */
+let fetchSpin = null;
+every(250, () => {
+  if (!panelOn) return;
+  const d = new Date();
+  $('#clock').textContent = d.toLocaleTimeString('en-US', { hour12: false });
+  if (!S.loading) $('#next').textContent = 'next refresh ' + Math.max(0, Math.ceil((S.nextAt - Date.now()) / 1000)) + 's';
+});
+function setLive(ok) { $('#live').classList.toggle('off', !ok); $('#livetxt').textContent = ok ? 'live' : 'offline'; }
+
+async function refresh(initial) {
+  if (S.loading) return;
+  S.loading = true;
+  let i = 0; fetchSpin = every(90, () => { $('#next').textContent = '[' + SPIN[i++ % 4] + '] syncing'; });
+  let r;
+  try { r = await api('/api/visits?limit=' + PAGE); } catch (e) { r = { status: 0, j: {} }; }
+  fetchSpin.on = false; S.loading = false; S.nextAt = Date.now() + REFRESH_MS;
+  if (r.status === 401) { backToLogin('session expired · log in again'); return; }
+  if (r.status !== 200) { setLive(false); return; }
+  setLive(true);
+  const d = r.j;
+  S.me = d.me || ''; S.total = d.total; S.unique = d.unique; S.hours = d.hours || []; S.countries = d.countries || []; S.logins = d.logins || []; S.fails24 = d.fails24 || 0;
+  const fresh = (d.visits || []).filter(v => !S.ids.has(v.id));
+  fresh.forEach(v => S.ids.add(v.id));
+  S.rows = fresh.concat(S.rows).sort((a, b) => b.ts - a.ts);
+  if (initial) S.more = (d.visits || []).length === PAGE;
+  $('#psub').textContent = 'logged in as admin · you: ' + (S.me || '?');
+  renderTiles(); setChartTargets(); renderCountries(true); renderClients(true); renderLogins();
+  renderRows(initial ? 'all' : new Set(fresh.map(v => v.id)));
+}
+
+/* ---------- tiles ---------- */
+function bucket() {
+  const now = Date.now(), H = 3600000, curH = Math.floor(now / H);
+  const per = new Map(S.hours.map(o => [o.h, o.n]));
+  const h24 = []; for (let k = 23; k >= 0; k--) h24.push(per.get(curH - k) || 0);
+  const days = [], dayKeys = [], today = new Date(); today.setHours(0, 0, 0, 0);
+  for (let k = 13; k >= 0; k--) { const d = new Date(today); d.setDate(d.getDate() - k); dayKeys.push(d.getTime()); days.push(0); }
+  for (const [h, n] of per) {
+    const t = h * H, d = new Date(t); d.setHours(0, 0, 0, 0);
+    const i = dayKeys.indexOf(d.getTime()); if (i >= 0) days[i] += n;
+  }
+  return { h24, days, dayKeys, curH };
+}
+function renderTiles() {
+  const b = bucket();
+  countTo($('#t-total'), S.total); countTo($('#t-unique'), S.unique);
+  countTo($('#t-today'), b.days[b.days.length - 1]); countTo($('#t-24'), b.h24.reduce((a, c) => a + c, 0));
+  countTo($('#t-fail'), S.fails24); $('#tile-fail').classList.toggle('alert', S.fails24 > 0);
+}
+
+/* ---------- animated ASCII bar charts ---------- */
+const CH = { a: { el: null, cur: [], tgt: [], labels: [], H: 7 }, b: { el: null, cur: [], tgt: [], labels: [], H: 7 } };
+CH.a.el = $('#ch24'); CH.b.el = $('#ch14');
+function setChartTargets() {
+  const b = bucket();
+  CH.a.tgt = b.h24;
+  CH.a.labels = b.h24.map((_, i) => { const h = new Date((b.curH - 23 + i) * 3600000).getHours(); return i === 23 ? 'nw' : i % 3 === 0 ? String(h).padStart(2, '0') : ''; });
+  CH.b.tgt = b.days;
+  CH.b.labels = b.dayKeys.map(t => String(new Date(t).getDate()).padStart(2, '0'));
+  for (const c of [CH.a, CH.b]) if (c.cur.length !== c.tgt.length) c.cur = c.tgt.map(() => 0);
+}
+function chartHTML(c, t) {
+  const max = Math.max(1, ...c.tgt), H = c.H, n = c.cur.length;
+  let out = '';
+  for (let row = H - 1; row >= 0; row--) {
+    out += '<span class="ax">' + (row === H - 1 ? String(max).padStart(4) : row === 0 ? '   0' : '    ') + ' |</span>';
+    for (let i = 0; i < n; i++) {
+      const L = c.cur[i] / max * H, f = L - row;
+      const ch = f >= 0.85 ? '|' : f >= 0.5 ? ':' : f >= 0.15 ? '.' : null;
+      if (ch) out += '<span style="color:' + hex(hue(i / n * 300 - t * 40), 95, 44 + 30 * row / H) + '">' + ch + ch + '</span> ';
+      else out += row === 0 ? '<span class="ax">__</span> ' : '   ';
+    }
+    out += '\n';
+  }
+  out += '<span class="ax">      ' + c.labels.map(l => l.padEnd(3)).join('') + '</span>';
+  return out;
+}
+every(110, now => {
+  if (!panelOn) return;
+  const t = now / 1000;
+  for (const c of [CH.a, CH.b]) {
+    if (!c.tgt.length) continue;
+    for (let i = 0; i < c.cur.length; i++) { const d = c.tgt[i] - c.cur[i]; c.cur[i] = Math.abs(d) < 0.01 ? c.tgt[i] : c.cur[i] + d * (reduce ? 1 : 0.22); }
+    c.el.innerHTML = chartHTML(c, t);
+  }
+});
+
+/* ---------- countries + browsers (bars fill in) ---------- */
+const DN = (() => { try { return new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) { return null; } })();
+const cname = c => { if (!c || c === '??' || c === 'XX') return 'unknown'; if (c === 'T1') return 'tor network'; try { return (DN ? DN.of(c) : c).toLowerCase(); } catch (e) { return c.toLowerCase(); } };
+const BARS = { countries: { list: [], p: 0 }, clients: { list: [], p: 0 } };
+function barsHTML(B, t) {
+  if (!B.list.length) return '<span class="dim">nothing yet</span>';
+  const tot = B.list.reduce((a, o) => a + o.n, 0), max = Math.max(...B.list.map(o => o.n)), W = 12;
+  return B.list.map((o, i) => {
+    const k = Math.round(o.n / max * W * B.p), col = hex(hue(i * 42 - t * 35), 90, 62);
+    return esc(o.k.padEnd(3)) + ' ' + esc(o.label.slice(0, 24).padEnd(24)) + ' <span class="wood">[</span><span style="color:' + col + '">' + '#'.repeat(k) + '</span><span class="ax">' + '-'.repeat(W - k) + '</span><span class="wood">]</span> ' + String(o.n).padStart(5) + ' <span class="dim">' + String(Math.round(o.n / tot * 100)).padStart(3) + '%</span>';
+  }).join('\n');
+}
+function renderCountries(anim) {
+  BARS.countries.list = S.countries.map(o => ({ k: (o.c || '??').toLowerCase(), label: cname(o.c), n: o.n }));
+  if (anim) BARS.countries.p = 0;
+}
+function renderClients(anim) {
+  const m = new Map();
+  for (const v of S.rows) { const u = parseUA(v.ua); const key = u.bot ? 'bot / crawler' : u.br + ' / ' + u.os; m.set(key, (m.get(key) || 0) + 1); }
+  BARS.clients.list = [...m].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([label, n]) => ({ k: label === 'bot / crawler' ? 'bot' : (/(iphone|android|ios)/i.test(label) ? 'mob' : 'pc'), label, n }));
+  $('#cl-n').textContent = 'last ' + fmt(S.rows.length) + ' loaded';
+  if (anim) BARS.clients.p = 0;
+}
+every(110, now => {
+  if (!panelOn) return;
+  const t = now / 1000;
+  for (const [id, B] of [['#countries', BARS.countries], ['#clients', BARS.clients]]) {
+    B.p = reduce ? 1 : Math.min(1, B.p + 0.06);
+    $(id).innerHTML = barsHTML(B, t);
+  }
+});
+
+/* ---------- login attempts ---------- */
+function renderLogins() {
+  const el = $('#logins');
+  if (!S.logins.length) { el.innerHTML = '<span class="dim">no attempts yet</span>'; return; }
+  el.innerHTML = S.logins.map(l => '<span class="dim">' + esc(when(l.ts).padEnd(15)) + '</span>' + esc(String(l.ip).slice(0, 39).padEnd(17)) + ' ' + esc((l.country || '??').toLowerCase().padEnd(3)) + ' ' + (l.ok ? '<span class="ok">[ ok ]</span>' : '<span class="bad">[fail]</span>') + (l.ip === S.me ? ' <span class="gt">you</span>' : '')).join('\n');
+}
+
+/* ---------- user agent → short names ---------- */
+function parseUA(ua) {
+  ua = ua || '';
+  const bot = /(bot\b|bot\/|crawl|spider|slurp|preview|facebookexternalhit|embedly|curl\/|wget|python-|go-http|headlesschrome|lighthouse|httpclient|axios|node-fetch|okhttp|java\/|scrapy|phantomjs)/i.test(ua);
+  let br = 'other', m;
+  if ((m = /Edg(?:e|A|iOS)?\/(\d+)/.exec(ua))) br = 'edge ' + m[1];
+  else if ((m = /(?:OPR|Opera)\/(\d+)/.exec(ua))) br = 'opera ' + m[1];
+  else if ((m = /SamsungBrowser\/(\d+)/.exec(ua))) br = 'samsung ' + m[1];
+  else if (/Instagram/.test(ua)) br = 'instagram app';
+  else if (/FBAN|FBAV/.test(ua)) br = 'facebook app';
+  else if (/TikTok|musical_ly|BytedanceWebview/i.test(ua)) br = 'tiktok app';
+  else if (/Snapchat/i.test(ua)) br = 'snapchat app';
+  else if ((m = /discord\/([\d.]+)/i.exec(ua))) br = 'discord app';
+  else if ((m = /(?:Firefox|FxiOS)\/(\d+)/.exec(ua))) br = 'firefox ' + m[1];
+  else if ((m = /CriOS\/(\d+)/.exec(ua))) br = 'chrome ' + m[1];
+  else if ((m = /Chrome\/(\d+)/.exec(ua))) br = 'chrome ' + m[1];
+  else if ((m = /Version\/(\d+)[\d.]*.*Safari/.exec(ua))) br = 'safari ' + m[1];
+  else if (/Safari/.test(ua)) br = 'safari';
+  else if (bot) br = (/([a-z]*bot)/i.exec(ua) || [, 'bot'])[1].toLowerCase();
+  let os = '?';
+  if (/Windows/.test(ua)) os = 'windows';
+  else if ((m = /(?:iPhone|iPad|iPod).*?OS (\d+)/.exec(ua))) os = (/iPad/.test(ua) ? 'ipados ' : 'ios ') + m[1];
+  else if ((m = /Android (\d+)/.exec(ua))) os = 'android ' + m[1];
+  else if (/CrOS/.test(ua)) os = 'chromeos';
+  else if (/Mac OS X|Macintosh/.test(ua)) os = 'macos';
+  else if (/Linux/.test(ua)) os = 'linux';
+  return { bot, br, os, mobile: /Mobi|iPhone|Android/.test(ua) };
+}
+
+/* ---------- time helpers ---------- */
+function when(ts) {
+  const d = new Date(ts), n = new Date(), p = x => String(x).padStart(2, '0');
+  const time = p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  return d.toDateString() === n.toDateString() ? 'today ' + time : p(d.getMonth() + 1) + '/' + p(d.getDate()) + ' ' + time.slice(0, 5);
+}
+function ago(ts) {
+  const s = Math.max(0, Math.round((Date.now() - ts) / 1000));
+  return s < 60 ? s + 's ago' : s < 3600 ? Math.floor(s / 60) + 'm ago' : s < 86400 ? Math.floor(s / 3600) + 'h ago' : Math.floor(s / 86400) + 'd ago';
+}
+const host = r => { if (!r) return '(direct)'; try { return new URL(r).hostname.replace(/^www\./, ''); } catch (e) { return r.slice(0, 24); } };
+
+/* ---------- visitor log ---------- */
+function cells(v, counts) {
+  const u = parseUA(v.ua), loc = [(v.country || '??').toLowerCase(), (v.city || v.region || '').toLowerCase()].filter(Boolean).join(' · ');
+  const flags = [v.ip === S.me ? 'you' : '', u.bot ? 'bot' : '', counts.get(v.ip) > 1 ? 'x' + counts.get(v.ip) : ''].filter(Boolean).join(' ');
+  return [when(v.ts), v.ip || '?', loc, u.bot ? 'bot · ' + u.br : u.br + ' / ' + u.os, v.path || '/', host(v.ref), flags || '-'];
+}
+function matches(v, q) {
+  if (!q) return true;
+  const u = parseUA(v.ua);
+  return [v.ip, v.ua, v.city, v.region, v.country, cname(v.country), v.ref, v.path, v.org, v.lang, u.br, u.os, v.asn && 'as' + v.asn].join(' ').toLowerCase().includes(q);
+}
+function renderRows(fresh) {
+  const box = $('#rows'), q = S.q.trim().toLowerCase();
+  const counts = new Map(); for (const v of S.rows) counts.set(v.ip, (counts.get(v.ip) || 0) + 1);
+  const list = S.rows.filter(v => matches(v, q));
+  $('#shown').textContent = 'showing ' + fmt(list.length) + ' of ' + fmt(S.rows.length) + ' loaded · ' + fmt(S.total) + ' total';
+  $('#more').hidden = !S.more;
+  if (!list.length) {
+    box.innerHTML = '<div class="empty">' + (S.rows.length ? 'no matches for "' + esc(q) + '"' : 'no visits logged yet. they\'ll show up here live.') + '</div>';
+    return;
+  }
+  const frag = document.createDocumentFragment();
+  let stagger = 0;
+  list.forEach(v => {
+    const u = parseUA(v.ua), row = document.createElement('div');
+    row.className = 'row' + (v.ip === S.me ? ' you' : '') + (u.bot ? ' bot' : '') + (S.open.has(v.id) ? ' open' : '');
+    row.dataset.id = v.id;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'rl cols'; b.setAttribute('aria-expanded', S.open.has(v.id) ? 'true' : 'false');
+    const names = ['t', 'ip', 'loc', 'cl', 'pg', 'rf', 'fl'], vals = cells(v, counts);
+    const anim = fresh === 'all' ? stagger < 40 : fresh && fresh.has && fresh.has(v.id);
+    vals.forEach((txt, i) => {
+      const s = document.createElement('span'); s.className = names[i];
+      if (anim) scramble(s, txt, 480, fresh === 'all' ? stagger * 28 + i * 20 : i * 25); else s.textContent = txt;
+      b.appendChild(s);
+    });
+    if (anim) { stagger++; if (fresh !== 'all') row.classList.add('new'); }
+    row.appendChild(b);
+    const det = document.createElement('div'); det.className = 'det'; det.hidden = !S.open.has(v.id);
+    if (S.open.has(v.id)) det.innerHTML = detail(v, counts);
+    row.appendChild(det);
+    frag.appendChild(row);
+  });
+  box.innerHTML = ''; box.appendChild(frag);
+}
+function detail(v, counts) {
+  const u = parseUA(v.ua);
+  const lines = [
+    ['ip', v.ip || '?'],
+    ['location', [v.city, v.region, cname(v.country)].filter(Boolean).join(', ') || 'unknown'],
+    ['timezone', v.tz || '-'],
+    ['network', v.asn ? 'as' + v.asn + (v.org ? ' · ' + v.org : '') : (v.org || '-')],
+    ['browser', (u.bot ? 'bot · ' : '') + u.br + ' / ' + u.os + (u.mobile ? ' · mobile' : '')],
+    ['user agent', v.ua || '-'],
+    ['language', v.lang || '-'],
+    ['page', v.path || '/'],
+    ['came from', v.ref || '(direct / unknown)'],
+    ['edge server', v.colo || '-'],
+    ['time', new Date(v.ts).toLocaleString() + '  (' + ago(v.ts) + ')'],
+    ['this ip', (counts.get(v.ip) || 1) + ' visit(s) in the loaded log'],
+  ];
+  return lines.map(([k, val], i) => '<div class="dl"><span class="dk">' + (i === lines.length - 1 ? "'- " : '|- ') + esc(k.padEnd(12)) + '</span><span class="dv">' + esc(val) + '</span></div>').join('') +
+    '<div><button class="btn" type="button" data-copy="' + esc(v.ip) + '">copy ip</button> <button class="btn" type="button" data-copy="' + esc(v.ua) + '">copy user agent</button></div>';
+}
+$('#rows').addEventListener('click', e => {
+  const cp = e.target.closest('[data-copy]');
+  if (cp) { copy(cp.dataset.copy); return; }
+  const ipCell = e.target.closest('.rl .ip');
+  const row = e.target.closest('.row'); if (!row) return;
+  if (ipCell && e.detail === 2) return;
+  const id = Number(row.dataset.id), v = S.rows.find(x => x.id === id); if (!v) return;
+  const det = row.querySelector('.det'), open = !S.open.has(id);
+  if (open) { S.open.add(id); const counts = new Map(); for (const x of S.rows) counts.set(x.ip, (counts.get(x.ip) || 0) + 1); det.innerHTML = detail(v, counts); det.hidden = false; det.querySelectorAll('.dv').forEach((el, i) => scramble(el, el.textContent, 380, i * 22)); }
+  else { S.open.delete(id); det.hidden = true; }
+  row.classList.toggle('open', open); row.querySelector('.rl').setAttribute('aria-expanded', open ? 'true' : 'false');
+});
+$('#rows').addEventListener('dblclick', e => { const ipCell = e.target.closest('.rl .ip'); if (ipCell) copy(ipCell.textContent); });
+async function copy(text) { try { await navigator.clipboard.writeText(text); toast('copied: ' + (text.length > 48 ? text.slice(0, 45) + '...' : text)); } catch (e) { toast('copy failed'); } }
+
+let qT;
+$('#q').addEventListener('input', e => { clearTimeout(qT); qT = setTimeout(() => { S.q = e.target.value; renderRows(null); }, 120); });
+$('#refresh').addEventListener('click', () => refresh(false));
+$('#exit').addEventListener('click', async () => { try { await api('/api/session', { method: 'DELETE' }); } catch (e) {} backToLogin('logged out'); });
+$('#more').addEventListener('click', async () => {
+  if (!S.rows.length || S.loading) return;
+  const btn = $('#more'); btn.textContent = 'loading...';
+  const oldest = S.rows[S.rows.length - 1].ts;
+  let r; try { r = await api('/api/visits?limit=' + PAGE + '&before=' + oldest); } catch (e) { r = { status: 0, j: {} }; }
+  btn.textContent = 'load older';
+  if (r.status === 401) { backToLogin('session expired · log in again'); return; }
+  if (r.status !== 200) { toast('could not load more'); return; }
+  const add = (r.j.visits || []).filter(v => !S.ids.has(v.id)); add.forEach(v => S.ids.add(v.id));
+  S.rows = S.rows.concat(add); S.more = (r.j.visits || []).length === PAGE;
+  renderClients(false); renderRows(new Set(add.map(v => v.id)));
+});
+
+/* ---------- footer: snowy sign + snowman ---------- */
+function drawFoot() {
+  const w = '<span style="color:var(--snow)">', b = '<span class="wood">', x = '</span>', g = '<span style="color:#5b5d6b">', h = '<span style="color:var(--heart);text-shadow:0 0 .4em rgba(255,77,109,.6)">';
+  $('#foot').innerHTML =
+    '                                     ' + g + '_____' + x + '\n' +
+    '  ' + w + '.-~~-.__.-~~-.__.-~~-.__.-.' + x + '      ' + g + '_|_____|_' + x + '\n' +
+    '  ' + b + '|                         |' + x + '        ' + w + '(' + x + g + 'o' + x + '<span style="color:#cf6446">&gt;</span>' + g + 'o' + x + w + ')' + x + '\n' +
+    '  ' + b + '|' + x + '     <span class="hi">tco panel</span> ' + h + '&lt;3' + x + '         ' + b + '|' + x + '      ' + b + '\\_' + x + w + '(' + x + g + ' : ' + x + w + ')' + x + b + '_/' + x + '\n' +
+    '  ' + b + '|_________________________|' + x + '       ' + w + '(  ' + x + g + ':' + x + w + '  )' + x + '\n' +
+    '        ' + b + '||          ||' + x + '             ' + w + '(   ' + x + g + ':' + x + w + '   )' + x + '\n' +
+    w + '.-~~-.__'.repeat(7) + x;
+}
+
+/* ---------- start ---------- */
+const saved = store.get('tco.s');
+if (saved && saved.t && saved.e > Date.now()) { TOKEN = saved.t; $('#login').hidden = true; openPanel(); }
+else { intro(); try { uIn.focus({ preventScroll: true }); } catch (e) {} }
+})();
+</script>
+</body>
+</html>
