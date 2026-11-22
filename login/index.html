@@ -94,7 +94,7 @@ main{position:relative;z-index:1;padding:max(18px,env(safe-area-inset-top,0px)) 
 .live.off{color:var(--red);text-shadow:0 0 .5em rgba(255,92,108,.7)}
 @keyframes pulse{50%{opacity:.35}}
 
-.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
 .tile .num{font-family:var(--font-term);font-size:calc(var(--l) * 1.9);height:calc(var(--l) * 2);line-height:calc(var(--l) * 2);white-space:nowrap;overflow:hidden}
 .tile.alert .num{color:var(--red);text-shadow:0 0 .4em rgba(255,92,108,.6)}
 .grid2{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px}
@@ -110,20 +110,25 @@ pre.ascii{margin:0;font:inherit;line-height:var(--l);white-space:pre;overflow-x:
 @media (max-width:760px){.grep input{font-size:16px}}
 
 .table{overflow-x:auto;scrollbar-width:thin}
-.cols{display:grid;grid-template-columns:15ch 16ch 22ch 19ch 9ch minmax(12ch,1fr) 9ch;column-gap:1ch;min-width:112ch;text-align:left;width:100%;white-space:pre}
+.cols{display:grid;grid-template-columns:15ch 13ch 16ch 19ch 21ch 8ch 9ch minmax(12ch,1fr) 9ch;column-gap:1ch;min-width:140ch;text-align:left;width:100%;white-space:pre}
 .cols>span{overflow:hidden;text-overflow:ellipsis}
 .thead{color:var(--gold)}
-.rule{color:var(--faint);white-space:pre;overflow:hidden;min-width:112ch}
+.rule{color:var(--faint);white-space:pre;overflow:hidden;min-width:140ch}
 .row .rl{color:var(--snow-2);border-radius:0}
 .row .rl:hover,.row .rl:focus-visible{color:var(--ink);background:rgba(255,255,255,.05);outline:none}
 .row.open .rl{color:var(--ink);background:rgba(255,209,102,.06)}
 .row .ip{color:var(--ink)}
 .row.you .fl{color:var(--gold)}
-.row.bot .rl{color:#6b6779}
+.row.isbot .rl{color:#6b6779}
 .row.new .rl{animation:newrow 3s ease-out}
 @keyframes newrow{0%{background:rgba(63,208,104,.28)}100%{background:transparent}}
-.det{padding:2px 0 8px 2ch;min-width:112ch;color:var(--muted)}
-.dl{display:grid;grid-template-columns:16ch minmax(0,1fr);white-space:pre-wrap;word-break:break-all}
+.det{padding:2px 0 10px 2ch;min-width:140ch;color:var(--muted)}
+.dl{display:grid;grid-template-columns:26ch minmax(0,1fr);white-space:pre-wrap;word-break:break-all}
+.grp{color:var(--gold);white-space:pre;margin-top:2px}
+.tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 18px}
+#tabs .btn.on{color:var(--ink)} #tabs .btn.on::before,#tabs .btn.on::after{color:var(--gold)}
+.row .ev{color:var(--snow-3)} .row.t-interaction .ev{color:#7fd3ff} .row.t-security .ev{color:var(--red)}
+.ev-pageview{color:var(--snow-3)} .ev-interaction{color:#7fd3ff} .ev-security{color:var(--red)}
 .dk{color:var(--wood);white-space:pre}
 .dv{color:var(--snow-2)}
 .det .btn{margin-top:4px}
@@ -162,7 +167,7 @@ pre.ascii{margin:0;font:inherit;line-height:var(--l);white-space:pre;overflow-x:
       <span class="ln"><button id="go" class="btn" type="submit">enter</button>  <span id="status" class="dim" aria-live="polite"></span></span>
       <i class="bot" aria-hidden="true"></i>
     </form>
-    <p class="notice">visits to tco.baby are logged (ip + browser) for security</p>
+    <p class="notice">visits to tco.baby are logged and recorded</p>
     <a class="back" href="/">&lt; back to tco.baby</a>
   </section>
 
@@ -186,10 +191,11 @@ pre.ascii{margin:0;font:inherit;line-height:var(--l);white-space:pre;overflow-x:
     </header>
 
     <div class="tiles">
-      <div class="box tile reveal"><i class="top"></i><span class="ln dim">visits</span><div class="num rgb" id="t-total">0</div><span class="ln faint">last 30 days</span><i class="bot"></i></div>
+      <div class="box tile reveal"><i class="top"></i><span class="ln dim">page views</span><div class="num rgb" id="t-total">0</div><span class="ln faint">last 30 days</span><i class="bot"></i></div>
+      <div class="box tile reveal"><i class="top"></i><span class="ln dim">visitors</span><div class="num rgb" id="t-visitors">0</div><span class="ln faint">unique · 30d</span><i class="bot"></i></div>
       <div class="box tile reveal"><i class="top"></i><span class="ln dim">unique ips</span><div class="num rgb" id="t-unique">0</div><span class="ln faint">last 30 days</span><i class="bot"></i></div>
-      <div class="box tile reveal"><i class="top"></i><span class="ln dim">today</span><div class="num rgb" id="t-today">0</div><span class="ln faint" id="t-today-sub">since midnight</span><i class="bot"></i></div>
-      <div class="box tile reveal"><i class="top"></i><span class="ln dim">last 24h</span><div class="num rgb" id="t-24">0</div><span class="ln faint" id="t-24-sub">rolling</span><i class="bot"></i></div>
+      <div class="box tile reveal"><i class="top"></i><span class="ln dim">today</span><div class="num rgb" id="t-today">0</div><span class="ln faint">since midnight</span><i class="bot"></i></div>
+      <div class="box tile reveal"><i class="top"></i><span class="ln dim">last 24h</span><div class="num rgb" id="t-24">0</div><span class="ln faint">rolling</span><i class="bot"></i></div>
       <div class="box tile reveal" id="tile-fail"><i class="top"></i><span class="ln dim">failed logins</span><div class="num rgb" id="t-fail">0</div><span class="ln faint">last 24h</span><i class="bot"></i></div>
     </div>
 
@@ -200,14 +206,20 @@ pre.ascii{margin:0;font:inherit;line-height:var(--l);white-space:pre;overflow-x:
 
     <div class="grid2 even">
       <div class="box reveal"><i class="top"></i><span class="ln ttl">&gt; <b>top countries</b> · 30d</span><pre class="ascii" id="countries"></pre><i class="bot"></i></div>
-      <div class="box reveal"><i class="top"></i><span class="ln ttl">&gt; <b>browsers / os</b> · <span id="cl-n">loaded visits</span></span><pre class="ascii" id="clients"></pre><i class="bot"></i></div>
+      <div class="box reveal"><i class="top"></i><span class="ln ttl">&gt; <b>browsers / os</b> · <span id="cl-n">loaded</span></span><pre class="ascii" id="clients"></pre><i class="bot"></i></div>
+    </div>
+
+    <div class="grid2 even">
+      <div class="box reveal"><i class="top"></i><span class="ln ttl">&gt; <b>events</b> · 30d</span><pre class="ascii" id="events"></pre><i class="bot"></i></div>
+      <div class="box reveal"><i class="top"></i><span class="ln ttl">&gt; <b>devices</b> · page views 30d</span><pre class="ascii" id="devices"></pre><i class="bot"></i></div>
     </div>
 
     <div class="box reveal">
       <i class="top"></i>
       <div class="hdr"><span class="ln ttl">&gt; <b>visitor log</b> · <span id="shown" class="dim"></span></span><label class="grep" for="q">grep [<input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="ip, city, browser...">]</label></div>
+      <div class="tools"><span class="ln" id="tabs"><button class="btn on" type="button" data-type="all">all</button> <button class="btn" type="button" data-type="pageview">page views</button> <button class="btn" type="button" data-type="interaction">clicks</button> <button class="btn" type="button" data-type="security">security</button></span><span class="ln"><button id="x-csv" class="btn" type="button">export csv</button> <button id="x-json" class="btn" type="button">export json</button></span></div>
       <div class="table" id="table">
-        <div class="cols thead" aria-hidden="true"><span>time</span><span>ip</span><span>location</span><span>browser / os</span><span>page</span><span>came from</span><span>flags</span></div>
+        <div class="cols thead" aria-hidden="true"><span>time</span><span>event</span><span>ip</span><span>location</span><span>browser / os</span><span>device</span><span>page</span><span>came from</span><span>flags</span></div>
         <div class="rule" aria-hidden="true"></div>
         <div id="rows"></div>
       </div>
@@ -216,12 +228,13 @@ pre.ascii{margin:0;font:inherit;line-height:var(--l);white-space:pre;overflow-x:
     </div>
 
     <div class="grid2 even">
-      <div class="box reveal"><i class="top"></i><span class="ln ttl">&gt; <b>login attempts</b> · latest</span><pre class="ascii" id="logins"></pre><i class="bot"></i></div>
+      <div class="box reveal"><i class="top"></i><span class="ln ttl">&gt; <b>security events</b> · latest</span><pre class="ascii" id="security"></pre><i class="bot"></i></div>
       <div class="box reveal"><i class="top"></i><span class="ln ttl">&gt; <b>about this log</b></span>
-        <span class="ln dim">logged per visit: ip, user agent, page,</span>
-        <span class="ln dim">referrer, language, approx location + network</span>
-        <span class="ln dim">(from the ip). entries auto-delete after 30d.</span>
-        <span class="ln faint">click a row for details · double-click an ip to copy</span>
+        <span class="ln dim">every page view, click + login is one event:</span>
+        <span class="ln dim">ip, location + network, user agent, page, referrer,</span>
+        <span class="ln dim">load timing, edge + tls, bot score, visitor/session id.</span>
+        <span class="ln dim">entries auto-delete after 30 days.</span>
+        <span class="ln faint">click a row for all fields · double-click an ip to copy</span>
         <i class="bot"></i></div>
     </div>
 
@@ -378,6 +391,16 @@ every(33, now => {
   }
 });
 
+/* ---------- visit + event tracking (same script as the home page) ---------- */
+const rid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+const keep = (st, k) => { try { let v = st.getItem(k); if (!v) { v = rid(); st.setItem(k, v); } return v; } catch (e) { return rid(); } };
+const VID = keep(localStorage, 'tco.vid'), SID = keep(sessionStorage, 'tco.sid');
+(function trackPage() {
+  const send = (t, n, extra) => { try { const b = JSON.stringify(Object.assign({ t, n, vid: VID, sid: SID, h: location.host, s: location.protocol.replace(':', ''), u: location.pathname + location.search, p: location.pathname, r: document.referrer || '', wd: navigator.webdriver ? 1 : 0 }, extra || {})); if (!(navigator.sendBeacon && navigator.sendBeacon(API + '/e', b))) fetch(API + '/e', { method: 'POST', body: b, keepalive: true, mode: 'no-cors' }); } catch (e) {} };
+  const pv = () => { const n = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {}; send('pageview', 'page_view', { nav: { type: n.type || '', proto: n.nextHopProtocol || '', status: n.responseStatus || 0, ctype: n.contentType || document.contentType || '', bytes: Math.round(n.transferSize || 0), dur: Math.round((n.loadEventEnd || n.domComplete || performance.now()) - (n.startTime || 0)), ttfb: Math.round((n.responseStart || 0) - (n.requestStart || 0)), cache: n.deliveryType === 'cache' || (n.transferSize === 0 && n.encodedBodySize > 0) ? 'browser-cache' : n.transferSize ? 'network' : '' } }); };
+  if (document.readyState === 'complete') setTimeout(pv, 0); else addEventListener('load', () => setTimeout(pv, 0), { once: true });
+})();
+
 /* ---------- server calls ---------- */
 let TOKEN = null;
 async function api(path, opts = {}) {
@@ -387,9 +410,6 @@ async function api(path, opts = {}) {
   let j = null; try { j = await r.json(); } catch (e) {}
   return { status: r.status, j: j || {} };
 }
-(function logVisit() { // this page counts as a visit too
-  try { const b = JSON.stringify({ p: location.pathname, r: document.referrer || '' }); if (!(navigator.sendBeacon && navigator.sendBeacon(API + '/hit', b))) fetch(API + '/hit', { method: 'POST', body: b, keepalive: true, mode: 'no-cors' }); } catch (e) {}
-})();
 
 /* ================= login ================= */
 const lf = $('#lf'), uIn = $('#u'), pIn = $('#p'), stEl = $('#status');
@@ -414,7 +434,7 @@ lf.addEventListener('submit', async e => {
   if (!p) { status('enter your password', 'bad'); shake(); pIn.focus(); return; }
   busy = true; spinStart('authenticating');
   let r;
-  try { r = await api('/api/login', { method: 'POST', body: JSON.stringify({ u, p }) }); } catch (err) { r = { status: 0, j: {} }; }
+  try { r = await api('/api/login', { method: 'POST', body: JSON.stringify({ u, p, vid: VID, sid: SID }) }); } catch (err) { r = { status: 0, j: {} }; }
   await new Promise(res => setTimeout(res, reduce ? 0 : 450));
   spinStop(); busy = false;
   if (r.status === 200 && r.j.token) { store.set('tco.s', { t: r.j.token, e: r.j.exp }); TOKEN = r.j.token; granted(); return; }
@@ -433,14 +453,14 @@ function granted() {
 }
 
 /* ================= panel ================= */
-const S = { rows: [], ids: new Set(), me: '', total: 0, unique: 0, hours: [], countries: [], logins: [], fails24: 0, q: '', more: true, loading: false, open: new Set(), nextAt: 0 };
+const S = { rows: [], ids: new Set(), me: '', d: {}, q: '', type: 'all', more: true, loading: false, open: new Set(), nextAt: 0 };
 const REFRESH_MS = 15000, PAGE = 150;
 let refreshTimer = null, panelOn = false;
 
 function openPanel() {
   $('#login').hidden = true; $('#panel').hidden = false; panelOn = true;
   window.scrollTo(0, 0);
-  $$('#panel .reveal').forEach((el, i) => { el.style.animationDelay = (reduce ? 0 : i * 80) + 'ms'; el.classList.add('in'); });
+  $$('#panel .reveal').forEach((el, i) => { el.style.animationDelay = (reduce ? 0 : i * 70) + 'ms'; el.classList.add('in'); });
   typeIn($('#ptitle'), 'visitor panel', 16, 200);
   drawFoot();
   refresh(true);
@@ -456,59 +476,55 @@ function backToLogin(msg) {
 }
 
 /* header: clock, live light, refresh countdown, spinner */
-let fetchSpin = null;
 every(250, () => {
   if (!panelOn) return;
-  const d = new Date();
-  $('#clock').textContent = d.toLocaleTimeString('en-US', { hour12: false });
+  $('#clock').textContent = new Date().toLocaleTimeString('en-US', { hour12: false });
   if (!S.loading) $('#next').textContent = 'next refresh ' + Math.max(0, Math.ceil((S.nextAt - Date.now()) / 1000)) + 's';
 });
 function setLive(ok) { $('#live').classList.toggle('off', !ok); $('#livetxt').textContent = ok ? 'live' : 'offline'; }
+const typeQ = () => (S.type === 'all' ? '' : '&type=' + S.type);
 
 async function refresh(initial) {
   if (S.loading) return;
   S.loading = true;
-  let i = 0; fetchSpin = every(90, () => { $('#next').textContent = '[' + SPIN[i++ % 4] + '] syncing'; });
+  let i = 0; const sp = every(90, () => { $('#next').textContent = '[' + SPIN[i++ % 4] + '] syncing'; });
   let r;
-  try { r = await api('/api/visits?limit=' + PAGE); } catch (e) { r = { status: 0, j: {} }; }
-  fetchSpin.on = false; S.loading = false; S.nextAt = Date.now() + REFRESH_MS;
+  try { r = await api('/api/events?limit=' + PAGE + typeQ()); } catch (e) { r = { status: 0, j: {} }; }
+  sp.on = false; S.loading = false; S.nextAt = Date.now() + REFRESH_MS;
   if (r.status === 401) { backToLogin('session expired · log in again'); return; }
   if (r.status !== 200) { setLive(false); return; }
   setLive(true);
-  const d = r.j;
-  S.me = d.me || ''; S.total = d.total; S.unique = d.unique; S.hours = d.hours || []; S.countries = d.countries || []; S.logins = d.logins || []; S.fails24 = d.fails24 || 0;
-  const fresh = (d.visits || []).filter(v => !S.ids.has(v.id));
+  const d = r.j; S.d = d; S.me = d.me || '';
+  const rows = d.rows || [];
+  if (initial) { S.rows = []; S.ids.clear(); }
+  const fresh = rows.filter(v => !S.ids.has(v.id));
   fresh.forEach(v => S.ids.add(v.id));
   S.rows = fresh.concat(S.rows).sort((a, b) => b.ts - a.ts);
-  if (initial) S.more = (d.visits || []).length === PAGE;
+  if (initial) S.more = rows.length === PAGE;
   $('#psub').textContent = 'logged in as admin · you: ' + (S.me || '?');
-  renderTiles(); setChartTargets(); renderCountries(true); renderClients(true); renderLogins();
+  renderTiles(); setChartTargets(); renderBars(true); renderSecurity();
   renderRows(initial ? 'all' : new Set(fresh.map(v => v.id)));
 }
 
 /* ---------- tiles ---------- */
 function bucket() {
   const now = Date.now(), H = 3600000, curH = Math.floor(now / H);
-  const per = new Map(S.hours.map(o => [o.h, o.n]));
+  const per = new Map((S.d.hours || []).map(o => [o.h, o.n]));
   const h24 = []; for (let k = 23; k >= 0; k--) h24.push(per.get(curH - k) || 0);
   const days = [], dayKeys = [], today = new Date(); today.setHours(0, 0, 0, 0);
   for (let k = 13; k >= 0; k--) { const d = new Date(today); d.setDate(d.getDate() - k); dayKeys.push(d.getTime()); days.push(0); }
-  for (const [h, n] of per) {
-    const t = h * H, d = new Date(t); d.setHours(0, 0, 0, 0);
-    const i = dayKeys.indexOf(d.getTime()); if (i >= 0) days[i] += n;
-  }
+  for (const [h, n] of per) { const d = new Date(h * H); d.setHours(0, 0, 0, 0); const i = dayKeys.indexOf(d.getTime()); if (i >= 0) days[i] += n; }
   return { h24, days, dayKeys, curH };
 }
 function renderTiles() {
-  const b = bucket();
-  countTo($('#t-total'), S.total); countTo($('#t-unique'), S.unique);
+  const b = bucket(), d = S.d;
+  countTo($('#t-total'), d.total || 0); countTo($('#t-visitors'), d.visitors || 0); countTo($('#t-unique'), d.ips || 0);
   countTo($('#t-today'), b.days[b.days.length - 1]); countTo($('#t-24'), b.h24.reduce((a, c) => a + c, 0));
-  countTo($('#t-fail'), S.fails24); $('#tile-fail').classList.toggle('alert', S.fails24 > 0);
+  countTo($('#t-fail'), d.fails24 || 0); $('#tile-fail').classList.toggle('alert', (d.fails24 || 0) > 0);
 }
 
 /* ---------- animated ASCII bar charts ---------- */
-const CH = { a: { el: null, cur: [], tgt: [], labels: [], H: 7 }, b: { el: null, cur: [], tgt: [], labels: [], H: 7 } };
-CH.a.el = $('#ch24'); CH.b.el = $('#ch14');
+const CH = { a: { el: $('#ch24'), cur: [], tgt: [], labels: [], H: 7 }, b: { el: $('#ch14'), cur: [], tgt: [], labels: [], H: 7 } };
 function setChartTargets() {
   const b = bucket();
   CH.a.tgt = b.h24;
@@ -523,15 +539,13 @@ function chartHTML(c, t) {
   for (let row = H - 1; row >= 0; row--) {
     out += '<span class="ax">' + (row === H - 1 ? String(max).padStart(4) : row === 0 ? '   0' : '    ') + ' |</span>';
     for (let i = 0; i < n; i++) {
-      const L = c.cur[i] / max * H, f = L - row;
-      const ch = f >= 0.85 ? '|' : f >= 0.5 ? ':' : f >= 0.15 ? '.' : null;
+      const f = c.cur[i] / max * H - row, ch = f >= 0.85 ? '|' : f >= 0.5 ? ':' : f >= 0.15 ? '.' : null;
       if (ch) out += '<span style="color:' + hex(hue(i / n * 300 - t * 40), 95, 44 + 30 * row / H) + '">' + ch + ch + '</span> ';
       else out += row === 0 ? '<span class="ax">__</span> ' : '   ';
     }
     out += '\n';
   }
-  out += '<span class="ax">      ' + c.labels.map(l => l.padEnd(3)).join('') + '</span>';
-  return out;
+  return out + '<span class="ax">      ' + c.labels.map(l => l.padEnd(3)).join('') + '</span>';
 }
 every(110, now => {
   if (!panelOn) return;
@@ -543,72 +557,57 @@ every(110, now => {
   }
 });
 
-/* ---------- countries + browsers (bars fill in) ---------- */
+/* ---------- bar lists: countries, browsers, events, devices ---------- */
 const DN = (() => { try { return new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) { return null; } })();
 const cname = c => { if (!c || c === '??' || c === 'XX') return 'unknown'; if (c === 'T1') return 'tor network'; try { return (DN ? DN.of(c) : c).toLowerCase(); } catch (e) { return c.toLowerCase(); } };
-const BARS = { countries: { list: [], p: 0 }, clients: { list: [], p: 0 } };
+const BARS = { countries: { list: [], p: 0 }, clients: { list: [], p: 0 }, events: { list: [], p: 0 }, devices: { list: [], p: 0 } };
 function barsHTML(B, t) {
   if (!B.list.length) return '<span class="dim">nothing yet</span>';
   const tot = B.list.reduce((a, o) => a + o.n, 0), max = Math.max(...B.list.map(o => o.n)), W = 12;
   return B.list.map((o, i) => {
     const k = Math.round(o.n / max * W * B.p), col = hex(hue(i * 42 - t * 35), 90, 62);
-    return esc(o.k.padEnd(3)) + ' ' + esc(o.label.slice(0, 24).padEnd(24)) + ' <span class="wood">[</span><span style="color:' + col + '">' + '#'.repeat(k) + '</span><span class="ax">' + '-'.repeat(W - k) + '</span><span class="wood">]</span> ' + String(o.n).padStart(5) + ' <span class="dim">' + String(Math.round(o.n / tot * 100)).padStart(3) + '%</span>';
+    return '<span class="' + (o.cls || '') + '">' + esc(o.k.padEnd(5)) + '</span>' + esc(o.label.slice(0, 22).padEnd(22)) + ' <span class="wood">[</span><span style="color:' + col + '">' + '#'.repeat(k) + '</span><span class="ax">' + '-'.repeat(W - k) + '</span><span class="wood">]</span> ' + String(o.n).padStart(5) + ' <span class="dim">' + String(Math.round(o.n / tot * 100)).padStart(3) + '%</span>';
   }).join('\n');
 }
-function renderCountries(anim) {
-  BARS.countries.list = S.countries.map(o => ({ k: (o.c || '??').toLowerCase(), label: cname(o.c), n: o.n }));
-  if (anim) BARS.countries.p = 0;
-}
-function renderClients(anim) {
+function renderBars(anim) {
+  const d = S.d;
+  BARS.countries.list = (d.countries || []).map(o => ({ k: (o.c || '??').toLowerCase(), label: cname(o.c), n: o.n }));
   const m = new Map();
-  for (const v of S.rows) { const u = parseUA(v.ua); const key = u.bot ? 'bot / crawler' : u.br + ' / ' + u.os; m.set(key, (m.get(key) || 0) + 1); }
-  BARS.clients.list = [...m].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([label, n]) => ({ k: label === 'bot / crawler' ? 'bot' : (/(iphone|android|ios)/i.test(label) ? 'mob' : 'pc'), label, n }));
-  $('#cl-n').textContent = 'last ' + fmt(S.rows.length) + ' loaded';
-  if (anim) BARS.clients.p = 0;
+  for (const v of S.rows) { if (v.event_type !== 'pageview') continue; const u = ua(v); const key = u.dev === 'bot' ? 'bots / crawlers' : u.br + ' / ' + (u.os || '?').split(' ')[0]; m.set(key, (m.get(key) || 0) + 1); }
+  BARS.clients.list = [...m].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([label, n]) => ({ k: '', label, n }));
+  BARS.events.list = (d.names || []).map(o => ({ k: o.t === 'pageview' ? 'view' : o.t === 'interaction' ? 'act' : 'sec', cls: 'ev-' + o.t, label: o.e || '?', n: o.n }));
+  BARS.devices.list = (d.devices || []).map(o => ({ k: '', label: o.d, n: o.n }));
+  $('#cl-n').textContent = 'last ' + fmt(S.rows.filter(v => v.event_type === 'pageview').length) + ' page views loaded';
+  if (anim) for (const k in BARS) BARS[k].p = 0;
 }
 every(110, now => {
   if (!panelOn) return;
   const t = now / 1000;
-  for (const [id, B] of [['#countries', BARS.countries], ['#clients', BARS.clients]]) {
+  for (const [id, B] of [['#countries', BARS.countries], ['#clients', BARS.clients], ['#events', BARS.events], ['#devices', BARS.devices]]) {
     B.p = reduce ? 1 : Math.min(1, B.p + 0.06);
     $(id).innerHTML = barsHTML(B, t);
   }
 });
 
-/* ---------- login attempts ---------- */
-function renderLogins() {
-  const el = $('#logins');
-  if (!S.logins.length) { el.innerHTML = '<span class="dim">no attempts yet</span>'; return; }
-  el.innerHTML = S.logins.map(l => '<span class="dim">' + esc(when(l.ts).padEnd(15)) + '</span>' + esc(String(l.ip).slice(0, 39).padEnd(17)) + ' ' + esc((l.country || '??').toLowerCase().padEnd(3)) + ' ' + (l.ok ? '<span class="ok">[ ok ]</span>' : '<span class="bad">[fail]</span>') + (l.ip === S.me ? ' <span class="gt">you</span>' : '')).join('\n');
+/* ---------- security events ---------- */
+function renderSecurity() {
+  const el = $('#security'), list = S.d.security || [];
+  if (!list.length) { el.innerHTML = '<span class="dim">no security events yet</span>'; return; }
+  el.innerHTML = list.map(l => {
+    const cls = l.event_name === 'login_success' ? 'ok' : /failed|locked/.test(l.event_name) ? 'bad' : 'gt';
+    return '<span class="dim">' + esc(when(l.ts).padEnd(15)) + '</span>' + esc(String(l.client_ip || '?').slice(0, 39).padEnd(17)) + ' ' + esc((l.client_country || '??').toLowerCase().padEnd(3)) + ' <span class="' + cls + '">' + esc((l.event_name || '').padEnd(14)) + '</span> <span class="faint">' + esc(l.firewall_action || '') + '</span>' + (l.client_ip === S.me ? ' <span class="gt">you</span>' : '');
+  }).join('\n');
 }
 
-/* ---------- user agent → short names ---------- */
-function parseUA(ua) {
-  ua = ua || '';
-  const bot = /(bot\b|bot\/|crawl|spider|slurp|preview|facebookexternalhit|embedly|curl\/|wget|python-|go-http|headlesschrome|lighthouse|httpclient|axios|node-fetch|okhttp|java\/|scrapy|phantomjs)/i.test(ua);
-  let br = 'other', m;
-  if ((m = /Edg(?:e|A|iOS)?\/(\d+)/.exec(ua))) br = 'edge ' + m[1];
-  else if ((m = /(?:OPR|Opera)\/(\d+)/.exec(ua))) br = 'opera ' + m[1];
-  else if ((m = /SamsungBrowser\/(\d+)/.exec(ua))) br = 'samsung ' + m[1];
-  else if (/Instagram/.test(ua)) br = 'instagram app';
-  else if (/FBAN|FBAV/.test(ua)) br = 'facebook app';
-  else if (/TikTok|musical_ly|BytedanceWebview/i.test(ua)) br = 'tiktok app';
-  else if (/Snapchat/i.test(ua)) br = 'snapchat app';
-  else if ((m = /discord\/([\d.]+)/i.exec(ua))) br = 'discord app';
-  else if ((m = /(?:Firefox|FxiOS)\/(\d+)/.exec(ua))) br = 'firefox ' + m[1];
-  else if ((m = /CriOS\/(\d+)/.exec(ua))) br = 'chrome ' + m[1];
-  else if ((m = /Chrome\/(\d+)/.exec(ua))) br = 'chrome ' + m[1];
-  else if ((m = /Version\/(\d+)[\d.]*.*Safari/.exec(ua))) br = 'safari ' + m[1];
-  else if (/Safari/.test(ua)) br = 'safari';
-  else if (bot) br = (/([a-z]*bot)/i.exec(ua) || [, 'bot'])[1].toLowerCase();
-  let os = '?';
-  if (/Windows/.test(ua)) os = 'windows';
-  else if ((m = /(?:iPhone|iPad|iPod).*?OS (\d+)/.exec(ua))) os = (/iPad/.test(ua) ? 'ipados ' : 'ios ') + m[1];
-  else if ((m = /Android (\d+)/.exec(ua))) os = 'android ' + m[1];
-  else if (/CrOS/.test(ua)) os = 'chromeos';
-  else if (/Mac OS X|Macintosh/.test(ua)) os = 'macos';
-  else if (/Linux/.test(ua)) os = 'linux';
-  return { bot, br, os, mobile: /Mobi|iPhone|Android/.test(ua) };
+/* ---------- user agent (stored by the server; parsed here only for rows from before the upgrade) ---------- */
+function ua(v) {
+  if (v.browser) return { br: v.browser + (v.browser_version ? ' ' + String(v.browser_version).split('.')[0] : ''), os: v.operating_system || '', dev: v.device_type || '' };
+  const s = v.user_agent || ''; let br = 'other', m, os = '';
+  if ((m = /Edg\/(\d+)/.exec(s))) br = 'edge ' + m[1]; else if ((m = /(?:Firefox|FxiOS)\/(\d+)/.exec(s))) br = 'firefox ' + m[1];
+  else if ((m = /(?:CriOS|Chrome)\/(\d+)/.exec(s))) br = 'chrome ' + m[1]; else if ((m = /Version\/(\d+).*Safari/.exec(s))) br = 'safari ' + m[1];
+  if (/Windows/.test(s)) os = 'windows'; else if (/iPhone|iPad/.test(s)) os = 'ios'; else if (/Android/.test(s)) os = 'android'; else if (/Mac OS X/.test(s)) os = 'macos'; else if (/Linux/.test(s)) os = 'linux';
+  const bot = /bot\b|bot\/|crawl|spider|curl\/|python-|headless/i.test(s);
+  return { br, os, dev: bot ? 'bot' : /Mobi|iPhone|Android/.test(s) ? 'mobile' : 'desktop' };
 }
 
 /* ---------- time helpers ---------- */
@@ -621,42 +620,44 @@ function ago(ts) {
   const s = Math.max(0, Math.round((Date.now() - ts) / 1000));
   return s < 60 ? s + 's ago' : s < 3600 ? Math.floor(s / 60) + 'm ago' : s < 86400 ? Math.floor(s / 3600) + 'h ago' : Math.floor(s / 86400) + 'd ago';
 }
-const host = r => { if (!r) return '(direct)'; try { return new URL(r).hostname.replace(/^www\./, ''); } catch (e) { return r.slice(0, 24); } };
+const host = r => { if (!r) return '(direct)'; try { return new URL(r).hostname.replace(/^www\./, ''); } catch (e) { return String(r).slice(0, 24); } };
 
 /* ---------- visitor log ---------- */
+const isMe = v => (v.anonymous_visitor_id && v.anonymous_visitor_id === VID) || (S.me && v.client_ip === S.me);
+function countsBy(rows) { const m = new Map(); for (const v of rows) if (v.event_type === 'pageview') { const k = v.anonymous_visitor_id || v.client_ip; m.set(k, (m.get(k) || 0) + 1); } return m; }
 function cells(v, counts) {
-  const u = parseUA(v.ua), loc = [(v.country || '??').toLowerCase(), (v.city || v.region || '').toLowerCase()].filter(Boolean).join(' · ');
-  const flags = [v.ip === S.me ? 'you' : '', u.bot ? 'bot' : '', counts.get(v.ip) > 1 ? 'x' + counts.get(v.ip) : ''].filter(Boolean).join(' ');
-  return [when(v.ts), v.ip || '?', loc, u.bot ? 'bot · ' + u.br : u.br + ' / ' + u.os, v.path || '/', host(v.ref), flags || '-'];
+  const u = ua(v), loc = [(v.client_country || '??').toLowerCase(), (v.client_city || v.client_region || '').toLowerCase()].filter(Boolean).join(' · ');
+  const n = counts.get(v.anonymous_visitor_id || v.client_ip) || 0;
+  const flags = [isMe(v) ? 'you' : '', (v.bot_score != null && v.bot_score < 30) || u.dev === 'bot' ? 'bot' : '', n > 1 ? 'x' + n : ''].filter(Boolean).join(' ');
+  return [when(v.ts), v.event_name || v.event_type || '?', v.client_ip || '?', loc, u.br + (u.os ? ' / ' + u.os : ''), u.dev || '-', v.request_path || '-', host(v.request_referer), flags || '-'];
 }
 function matches(v, q) {
   if (!q) return true;
-  const u = parseUA(v.ua);
-  return [v.ip, v.ua, v.city, v.region, v.country, cname(v.country), v.ref, v.path, v.org, v.lang, u.br, u.os, v.asn && 'as' + v.asn].join(' ').toLowerCase().includes(q);
+  return Object.values(v).join(' ').toLowerCase().includes(q) || cname(v.client_country).includes(q);
 }
 function renderRows(fresh) {
   const box = $('#rows'), q = S.q.trim().toLowerCase();
-  const counts = new Map(); for (const v of S.rows) counts.set(v.ip, (counts.get(v.ip) || 0) + 1);
+  const counts = countsBy(S.rows);
   const list = S.rows.filter(v => matches(v, q));
-  $('#shown').textContent = 'showing ' + fmt(list.length) + ' of ' + fmt(S.rows.length) + ' loaded · ' + fmt(S.total) + ' total';
+  $('#shown').textContent = 'showing ' + fmt(list.length) + ' of ' + fmt(S.rows.length) + ' loaded · ' + fmt(S.d.total || 0) + ' page views (30d)';
   $('#more').hidden = !S.more;
   if (!list.length) {
-    box.innerHTML = '<div class="empty">' + (S.rows.length ? 'no matches for "' + esc(q) + '"' : 'no visits logged yet. they\'ll show up here live.') + '</div>';
+    box.innerHTML = '<div class="empty">' + (S.rows.length ? 'no matches for "' + esc(q) + '"' : 'nothing logged yet. events show up here live.') + '</div>';
     return;
   }
   const frag = document.createDocumentFragment();
   let stagger = 0;
+  const names = ['t', 'ev', 'ip', 'loc', 'cl', 'dv', 'pg', 'rf', 'fl'];
   list.forEach(v => {
-    const u = parseUA(v.ua), row = document.createElement('div');
-    row.className = 'row' + (v.ip === S.me ? ' you' : '') + (u.bot ? ' bot' : '') + (S.open.has(v.id) ? ' open' : '');
+    const u = ua(v), row = document.createElement('div');
+    row.className = 'row' + (isMe(v) ? ' you' : '') + (u.dev === 'bot' || (v.bot_score != null && v.bot_score < 30) ? ' isbot' : '') + (S.open.has(v.id) ? ' open' : '') + ' t-' + (v.event_type || 'pageview');
     row.dataset.id = v.id;
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'rl cols'; b.setAttribute('aria-expanded', S.open.has(v.id) ? 'true' : 'false');
-    const names = ['t', 'ip', 'loc', 'cl', 'pg', 'rf', 'fl'], vals = cells(v, counts);
-    const anim = fresh === 'all' ? stagger < 40 : fresh && fresh.has && fresh.has(v.id);
+    const vals = cells(v, counts), anim = fresh === 'all' ? stagger < 40 : fresh && fresh.has && fresh.has(v.id);
     vals.forEach((txt, i) => {
       const s = document.createElement('span'); s.className = names[i];
-      if (anim) scramble(s, txt, 480, fresh === 'all' ? stagger * 28 + i * 20 : i * 25); else s.textContent = txt;
+      if (anim) scramble(s, txt, 480, fresh === 'all' ? stagger * 26 + i * 16 : i * 22); else s.textContent = txt;
       b.appendChild(s);
     });
     if (anim) { stagger++; if (fresh !== 'all') row.classList.add('new'); }
@@ -668,39 +669,83 @@ function renderRows(fresh) {
   });
   box.innerHTML = ''; box.appendChild(frag);
 }
+
+/* every field, under the names you asked for */
+const GROUPS = [
+  ['client', ['timestamp', 'client_ip', 'client_country', 'client_region', 'client_city', 'client_timezone', 'client_asn', 'client_isp', 'accept_language']],
+  ['browser', ['user_agent', 'browser', 'browser_version', 'operating_system', 'device_type']],
+  ['request', ['request_method', 'request_host', 'request_uri', 'request_path', 'request_referer', 'request_scheme', 'request_protocol', 'nav_type']],
+  ['response (measured in the visitor\'s browser)', ['response_status', 'response_content_type', 'response_bytes', 'request_duration', 'origin_response_time', 'cache_status']],
+  ['edge', ['ray_id', 'edge_colo_code', 'tls_version', 'tls_cipher', 'http_protocol']],
+  ['security', ['bot_classification', 'bot_score', 'firewall_action', 'security_event']],
+  ['ids + event', ['anonymous_visitor_id', 'session_id', 'account_id', 'event_type', 'event_name']],
+];
+const EXPORT = ['timestamp', 'client_ip', 'client_country', 'client_city', 'client_asn', 'client_isp', 'user_agent', 'browser', 'browser_version', 'operating_system', 'device_type',
+  'request_method', 'request_host', 'request_uri', 'request_path', 'request_referer', 'request_scheme', 'request_protocol',
+  'response_status', 'response_content_type', 'response_bytes', 'request_duration', 'origin_response_time', 'cache_status',
+  'ray_id', 'edge_colo_code', 'tls_version', 'tls_cipher', 'bot_classification', 'bot_score', 'firewall_action', 'security_event',
+  'anonymous_visitor_id', 'session_id', 'account_id', 'event_type', 'event_name', 'client_region', 'client_timezone', 'accept_language', 'nav_type', 'http_protocol'];
+const UNITS = { response_bytes: ' bytes', request_duration: ' ms', origin_response_time: ' ms' };
+function field(v, k) {
+  if (k === 'timestamp') return new Date(v.ts).toISOString();
+  if (k === 'client_asn') return v.client_asn ? 'AS' + v.client_asn : null;
+  return v[k] == null || v[k] === '' ? null : v[k];
+}
 function detail(v, counts) {
-  const u = parseUA(v.ua);
-  const lines = [
-    ['ip', v.ip || '?'],
-    ['location', [v.city, v.region, cname(v.country)].filter(Boolean).join(', ') || 'unknown'],
-    ['timezone', v.tz || '-'],
-    ['network', v.asn ? 'as' + v.asn + (v.org ? ' · ' + v.org : '') : (v.org || '-')],
-    ['browser', (u.bot ? 'bot · ' : '') + u.br + ' / ' + u.os + (u.mobile ? ' · mobile' : '')],
-    ['user agent', v.ua || '-'],
-    ['language', v.lang || '-'],
-    ['page', v.path || '/'],
-    ['came from', v.ref || '(direct / unknown)'],
-    ['edge server', v.colo || '-'],
-    ['time', new Date(v.ts).toLocaleString() + '  (' + ago(v.ts) + ')'],
-    ['this ip', (counts.get(v.ip) || 1) + ' visit(s) in the loaded log'],
-  ];
-  return lines.map(([k, val], i) => '<div class="dl"><span class="dk">' + (i === lines.length - 1 ? "'- " : '|- ') + esc(k.padEnd(12)) + '</span><span class="dv">' + esc(val) + '</span></div>').join('') +
-    '<div><button class="btn" type="button" data-copy="' + esc(v.ip) + '">copy ip</button> <button class="btn" type="button" data-copy="' + esc(v.ua) + '">copy user agent</button></div>';
+  let h = '';
+  for (const [g, keys] of GROUPS) {
+    h += '<div class="grp">:: ' + esc(g) + '</div>';
+    keys.forEach(k => {
+      let val = field(v, k);
+      if (k === 'timestamp') val += '  (' + when(v.ts) + ' · ' + ago(v.ts) + ')';
+      if (k === 'client_country' && v.client_country) val += '  (' + cname(v.client_country) + ')';
+      if (val != null && UNITS[k]) val += UNITS[k];
+      h += '<div class="dl"><span class="dk">   ' + esc(k.padEnd(22)) + '</span><span class="dv">' + esc(val == null ? '-' : val) + '</span></div>';
+    });
+  }
+  const n = counts.get(v.anonymous_visitor_id || v.client_ip) || 0;
+  h += '<div class="grp">:: this visitor</div><div class="dl"><span class="dk">   ' + 'page views (loaded)'.padEnd(22) + '</span><span class="dv">' + n + '</span></div>';
+  return h + '<div><button class="btn" type="button" data-copy="' + esc(v.client_ip) + '">copy ip</button> <button class="btn" type="button" data-copy="' + esc(v.user_agent) + '">copy user agent</button> <button class="btn" type="button" data-grep="' + esc(v.anonymous_visitor_id || v.client_ip) + '">show this visitor</button></div>';
 }
 $('#rows').addEventListener('click', e => {
   const cp = e.target.closest('[data-copy]');
   if (cp) { copy(cp.dataset.copy); return; }
-  const ipCell = e.target.closest('.rl .ip');
-  const row = e.target.closest('.row'); if (!row) return;
-  if (ipCell && e.detail === 2) return;
+  const gp = e.target.closest('[data-grep]');
+  if (gp) { $('#q').value = gp.dataset.grep; S.q = gp.dataset.grep; renderRows(null); return; }
+  const row = e.target.closest('.row'); if (!row || e.target.closest('.det')) return;
+  if (e.target.closest('.rl .ip') && e.detail === 2) return;
   const id = Number(row.dataset.id), v = S.rows.find(x => x.id === id); if (!v) return;
   const det = row.querySelector('.det'), open = !S.open.has(id);
-  if (open) { S.open.add(id); const counts = new Map(); for (const x of S.rows) counts.set(x.ip, (counts.get(x.ip) || 0) + 1); det.innerHTML = detail(v, counts); det.hidden = false; det.querySelectorAll('.dv').forEach((el, i) => scramble(el, el.textContent, 380, i * 22)); }
+  if (open) { S.open.add(id); det.innerHTML = detail(v, countsBy(S.rows)); det.hidden = false; det.querySelectorAll('.dv').forEach((el, i) => scramble(el, el.textContent, 360, i * 12)); }
   else { S.open.delete(id); det.hidden = true; }
   row.classList.toggle('open', open); row.querySelector('.rl').setAttribute('aria-expanded', open ? 'true' : 'false');
 });
 $('#rows').addEventListener('dblclick', e => { const ipCell = e.target.closest('.rl .ip'); if (ipCell) copy(ipCell.textContent); });
 async function copy(text) { try { await navigator.clipboard.writeText(text); toast('copied: ' + (text.length > 48 ? text.slice(0, 45) + '...' : text)); } catch (e) { toast('copy failed'); } }
+
+/* ---------- filters + export ---------- */
+$$('#tabs [data-type]').forEach(b => b.addEventListener('click', () => {
+  S.type = b.dataset.type;
+  $$('#tabs [data-type]').forEach(x => x.classList.toggle('on', x === b));
+  S.open.clear(); refresh(true);
+}));
+function download(name, text, mime) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: mime })); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+function exportRows(kind) {
+  const q = S.q.trim().toLowerCase(), list = S.rows.filter(v => matches(v, q));
+  if (!list.length) { toast('nothing to export'); return; }
+  const stamp = new Date().toISOString().slice(0, 10);
+  if (kind === 'json') download('tco-log-' + stamp + '.json', JSON.stringify(list.map(v => Object.fromEntries(EXPORT.map(k => [k, field(v, k)]))), null, 2), 'application/json');
+  else {
+    const cell = x => (x == null ? '' : /[",\n\r]/.test(String(x)) ? '"' + String(x).replace(/"/g, '""') + '"' : String(x));
+    download('tco-log-' + stamp + '.csv', [EXPORT.join(','), ...list.map(v => EXPORT.map(k => cell(field(v, k))).join(','))].join('\r\n'), 'text/csv');
+  }
+  toast('exported ' + fmt(list.length) + ' rows');
+}
+$('#x-csv').addEventListener('click', () => exportRows('csv'));
+$('#x-json').addEventListener('click', () => exportRows('json'));
 
 let qT;
 $('#q').addEventListener('input', e => { clearTimeout(qT); qT = setTimeout(() => { S.q = e.target.value; renderRows(null); }, 120); });
@@ -710,13 +755,13 @@ $('#more').addEventListener('click', async () => {
   if (!S.rows.length || S.loading) return;
   const btn = $('#more'); btn.textContent = 'loading...';
   const oldest = S.rows[S.rows.length - 1].ts;
-  let r; try { r = await api('/api/visits?limit=' + PAGE + '&before=' + oldest); } catch (e) { r = { status: 0, j: {} }; }
+  let r; try { r = await api('/api/events?limit=' + PAGE + '&before=' + oldest + typeQ()); } catch (e) { r = { status: 0, j: {} }; }
   btn.textContent = 'load older';
   if (r.status === 401) { backToLogin('session expired · log in again'); return; }
   if (r.status !== 200) { toast('could not load more'); return; }
-  const add = (r.j.visits || []).filter(v => !S.ids.has(v.id)); add.forEach(v => S.ids.add(v.id));
-  S.rows = S.rows.concat(add); S.more = (r.j.visits || []).length === PAGE;
-  renderClients(false); renderRows(new Set(add.map(v => v.id)));
+  const add = (r.j.rows || []).filter(v => !S.ids.has(v.id)); add.forEach(v => S.ids.add(v.id));
+  S.rows = S.rows.concat(add); S.more = (r.j.rows || []).length === PAGE;
+  renderBars(false); renderRows(new Set(add.map(v => v.id)));
 });
 
 /* ---------- footer: snowy sign + snowman ---------- */
