@@ -73,6 +73,16 @@ html.locked main{transform:scale(1.04)}
 #snow{position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
 
 #sky{position:absolute;top:0;left:0;width:100%;height:0;z-index:0;pointer-events:none}
+/* the big guitar fills the first screen, edge to edge */
+.stage{position:relative;z-index:1;height:100vh;height:100svh;min-height:540px;overflow:hidden;
+  margin-left:calc(-1 * max(16px,env(safe-area-inset-left,0px)));margin-right:calc(-1 * max(16px,env(safe-area-inset-right,0px)))}
+#stage-bg,#guitar{position:absolute;inset:0;width:100%;height:100%;display:block}
+.g-np{position:absolute;left:16px;right:16px;bottom:calc(2.2vh + 46px + env(safe-area-inset-bottom,0px));margin:0;text-align:center;
+  font-family:var(--font-term);font-size:clamp(17px,2.1vw,22px);letter-spacing:.12em;color:var(--ink);opacity:0;transition:opacity 1.2s ease .6s}
+html.entered .g-np{opacity:1}
+.g-dim{color:var(--muted)} .g-sep{color:var(--faint);white-space:pre}
+#g-chord{font-weight:400;color:var(--gold);text-shadow:0 0 .5em rgba(255,209,102,.5)}
+@media (max-width:600px){.g-np{font-size:15px;letter-spacing:.04em;line-height:1.5}.g-np>.g-dim:first-child{display:none}.g-sep{display:block;height:0;overflow:hidden}}
 .hero{position:relative;z-index:1;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;padding-block:3vh 9vh}
 .tco{display:block;width:min(100%,400px,30vh);height:auto;overflow:visible}
 .ascii{margin:0;font-family:var(--font-art);white-space:pre;font-variant-ligatures:none;font-kerning:none;user-select:none;-webkit-user-select:none}
@@ -100,10 +110,6 @@ html.scrolled .scroll-hint{opacity:0;transition-delay:0s}
 html.music .night{padding-bottom:calc(58px + env(safe-area-inset-bottom,0px))}
 #scene{line-height:1.1;font-size:min(calc((100vw - 32px) / (var(--cols,104) * .62)),calc(72vh / (var(--rows,36) * 1.1)),26px)}
 #foot{line-height:1.15;font-size:min(calc((100vw - 32px) / (var(--cols,50) * .62)),calc(26vh / (var(--rows,8) * 1.15)),19px)}
-.login-link{align-self:flex-end;font-family:var(--font-art);font-size:11px;color:#6b6779;text-decoration:none;white-space:pre;margin-top:-1vh;padding:4px 0}
-.login-link::before{content:"[ ";color:var(--wood-3)} .login-link::after{content:" ]";color:var(--wood-3)}
-.login-link:hover,.login-link:focus-visible{color:var(--ink);outline:none;text-shadow:0 0 .5em rgba(255,255,255,.35)}
-.login-link:hover::before,.login-link:hover::after{color:var(--gold)}
 .hat{color:#5b5d6b}
 .hrt{color:var(--heart);text-shadow:0 0 .4em rgba(255,77,109,.6);animation:beat 1.4s ease-in-out infinite}
 
@@ -173,6 +179,12 @@ html.music .night{padding-bottom:calc(58px + env(safe-area-inset-bottom,0px))}
 
 <main>
   <canvas id="sky" aria-hidden="true"></canvas>
+  <section class="stage" id="stage">
+    <canvas id="stage-bg" aria-hidden="true"></canvas>
+    <canvas id="guitar" role="img" aria-label="A big ASCII electric guitar. A hand plays chords along with the song while the strings vibrate and the background pulses to the music."></canvas>
+    <p class="g-np" aria-hidden="true"><span class="g-dim">now playing</span> <span id="g-song">splash sunny - sixth figure eight</span><span class="g-sep">  |  </span><span class="g-dim">chord</span> <b id="g-chord">-</b></p>
+    <div class="scroll-hint" aria-hidden="true"><span>scroll</span><b>v</b></div>
+  </section>
   <section class="hero">
     <h1 class="sr">TCO</h1>
     <svg id="tco" class="tco" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
@@ -184,10 +196,8 @@ html.music .night{padding-bottom:calc(58px + env(safe-area-inset-bottom,0px))}
 <span class="b">|</span>    <span class="hi">development work</span><span class="dim">, strictly</span>        <span class="b">|</span>
 <span class="b">|</span>    <span class="hi">development work only</span>             <span class="b">|</span>
 <span class="b">|</span>  <span class="gt">&gt;</span> <span class="dim">emergency contact</span>  <a class="tg" href="https://t.me/fucked" target="_blank" rel="noopener noreferrer">t.me/fucked</a>    <span class="b">|</span>
-<span class="b">|</span>  <span class="gt">&gt;</span> <span class="dim">visits are logged and recorded</span>    <span class="b">|</span>
 <span class="b">|______________________________________|</span></pre>
     <pre id="tree" class="ascii" role="img" aria-label="ASCII Christmas tree with twinkling lights"></pre>
-    <div class="scroll-hint" aria-hidden="true"><span>scroll</span><b>v</b></div>
   </section>
   <section class="night">
     <pre id="scene" class="ascii" role="img" aria-label="ASCII night scene: Santa's sleigh in the sky, a snowy cabin with a winding trail, and a pine tree"></pre>
@@ -202,7 +212,6 @@ html.music .night{padding-bottom:calc(58px + env(safe-area-inset-bottom,0px))}
       </div>
     </div>
     <pre id="foot" class="ascii" role="img" aria-label="A snowy wooden sign that says love from me <3, next to a snowman"></pre>
-    <a class="login-link" href="/login/">click me to login (if ur tco)</a>
   </section>
 </main>
 
@@ -689,12 +698,14 @@ if (narrowMQ.addEventListener) narrowMQ.addEventListener('change', onNarrow); el
 
 /* ================= music deck: ASCII album cover, spinning CD, live visualizer ================= */
 /* Spotify can't stream into a web page, so the songs play from MP3 files placed next to this page in music/. */
+/* key = this song's beat/chord data for the guitar; cover = which ASCII cover the deck shows */
+const REAPER = { artist: 'Punchmade Dev', album: 'Internet Reaper - 2026', cover: 'reaper' };
 const TRACKS = [
-  { title: 'Spoof', len: 83, src: 'music/spoof.mp3', url: 'https://open.spotify.com/track/4c7gaHfD7nVM57GYL3QpWD' },
-  { title: 'Dumps Hitting', len: 105, src: 'music/dumps-hitting.mp3', url: 'https://open.spotify.com/track/6ImQ2Tzlsj1nB5LkPGNHSO' },
-  { title: 'I Love My Embosser', len: 103, src: 'music/i-love-my-embosser.mp3', url: 'https://open.spotify.com/track/1IVI5wyBcqllbhNeajBZUG' },
+  { title: 'Splash Sunny', artist: 'Sixth Figure Eight', album: '', cover: 'sun', len: 131, src: 'music/splash-sunny.mp3', url: '', key: 'sunny' },
+  { ...REAPER, title: 'Spoof', len: 83, src: 'music/spoof.mp3', url: 'https://open.spotify.com/track/4c7gaHfD7nVM57GYL3QpWD', key: 'spoof' },
+  { ...REAPER, title: 'Dumps Hitting', len: 105, src: 'music/dumps-hitting.mp3', url: 'https://open.spotify.com/track/6ImQ2Tzlsj1nB5LkPGNHSO', key: 'dumps' },
+  { ...REAPER, title: 'I Love My Embosser', len: 103, src: 'music/i-love-my-embosser.mp3', url: 'https://open.spotify.com/track/1IVI5wyBcqllbhNeajBZUG', key: 'embosser' },
 ];
-const ARTIST = 'Punchmade Dev', ALBUM = 'Internet Reaper', YEAR = '2026';
 /* Album cover as coloured ASCII (two sizes). c = characters, k = one hex colour per character. */
 const COVERS = {
   w: { w: 30, h: 15,
@@ -791,9 +802,34 @@ const CDS = {
 };
 const DECKS = {
   wide:   { W: 84, H: 31, k: 'w', CX: 3, CY: 3, cdPeek: 15, cdOut: 24, info: { x: 54, y: 6, w: 28 }, prog: { x: 3, y: 20, w: 78 }, viz: { x: 3, y: 22, w: 78, h: 6 } },
-  narrow: { W: 46, H: 36, k: 'n', CX: 3, CY: 3, cdPeek: 11, cdOut: 21, info: { x: 2, y: 16, w: 42 }, prog: { x: 2, y: 26, w: 42 }, viz: { x: 2, y: 28, w: 42, h: 5 } },
+  narrow: { W: 46, H: 37, k: 'n', CX: 3, CY: 3, cdPeek: 11, cdOut: 21, info: { x: 2, y: 16, w: 42 }, prog: { x: 2, y: 27, w: 42 }, viz: { x: 2, y: 29, w: 42, h: 5 } },
 };
 const hue = v => ((v % 360) + 360) % 360;
+/* procedural cover for Splash Sunny: a striped sun setting into moving water */
+function sunCell(x, y, w, h, t) {
+  const hz = Math.round(h * 0.6), cx = (w - 1) / 2, cy = hz - 0.3, R = h * 0.38;
+  const dx = (x - cx) / 2.05, dy = y - cy, r = Math.hypot(dx, dy);
+  if (y < hz) {
+    if (r < R) {
+      const v = Math.max(0, Math.min(1, (y - (cy - R)) / R));
+      if (v > 0.5 && (hz - y) % 2 === 1 && r > 0.4) return ['-', hex(hue(330 + 60 * (1 - v)), 85, 42)];
+      return [r > R - 0.9 ? (dx < 0 ? '(' : ')') : v < 0.25 ? '@' : '#', hex(hue(50 - 75 * v), 100, 64 - 6 * v)];
+    }
+    const b = y / hz, glow = Math.max(0, 1 - (r - R) / (R * 1.1));
+    const a = Math.atan2(dy, dx);
+    if (r < R * 1.75 && Math.cos(a * 9 + t * 0.5) > 0.86) return [r < R * 1.3 ? '*' : "'", hex(hue(40 - 30 * b), 100, 62)];
+    const hs = hash(x, y);
+    if (b < 0.55 && hs < 0.07) return [Math.sin(t * 2.6 + hs * 90) > 0.2 ? '*' : '.', '#d9dcff'];
+    const d = Math.min(1, 0.15 + 0.55 * b * b + 0.5 * glow);
+    return [' .:-=+'[Math.min(5, Math.floor(d * 6))], hex(hue(262 + 118 * b), 70, 22 + 26 * b + 22 * glow)];
+  }
+  const d = (y - hz) / Math.max(1, h - 1 - hz);
+  const wv = Math.sin(x * 0.55 + t * 2.2 + y * 1.7) + 0.5 * Math.sin(x * 0.21 - t * 1.3 + y);
+  const refl = Math.abs(x - cx) < R * 2.05 * (1 - 0.55 * d) * (0.75 + 0.25 * Math.sin(t * 3 + y * 2.3 + x * 0.4));
+  if (y === hz) return ['=', refl ? '#ffd166' : hex(hue(20), 80, 52)];
+  if (refl && wv > -0.4) return [wv > 0.6 ? '=' : '-', hex(hue(42 - 70 * d), 100, 66 - 18 * d)];
+  return [wv > 0.7 ? '~' : wv > -0.3 ? '-' : '_', hex(205 + 20 * d, 70, 40 - 16 * d)];
+}
 const mmss = s => { s = Math.max(0, Math.floor(s || 0)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
 const mss = s => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 
@@ -836,11 +872,12 @@ function unplug() {
 }
 
 function setMeta(tr) {
-  spotA.href = tr.url;
-  spotA.setAttribute('aria-label', 'Open ' + tr.title + ' on Spotify');
-  liveEl.textContent = 'Now playing: ' + tr.title + ' by ' + ARTIST;
+  spotA.hidden = !tr.url;
+  if (tr.url) { spotA.href = tr.url; spotA.setAttribute('aria-label', 'Open ' + tr.title + ' on Spotify'); }
+  liveEl.textContent = 'Now playing: ' + tr.title + ' by ' + tr.artist;
+  document.getElementById('g-song').textContent = (tr.title + ' - ' + tr.artist).toLowerCase();
   if ('mediaSession' in navigator && window.MediaMetadata) {
-    try { navigator.mediaSession.metadata = new MediaMetadata({ title: tr.title, artist: ARTIST, album: ALBUM }); } catch (e) {}
+    try { navigator.mediaSession.metadata = new MediaMetadata({ title: tr.title, artist: tr.artist, album: tr.album.split(' - ')[0] }); } catch (e) {}
   }
 }
 function load(i, go) {
@@ -979,7 +1016,11 @@ function drawDeck(t) {
 
   /* album cover (with a glare sweeping across now and then) */
   const gp = (t % 9) / 1.3, gpos = -4 + gp * (cov.w + cov.h * 1.85 + 8);
-  for (let y = 0; y < cov.h; y++) for (let x = 0; x < cov.w; x++) {
+  if (tr.cover === 'sun') for (let y = 0; y < cov.h; y++) for (let x = 0; x < cov.w; x++) {
+    const c = sunCell(x, y, cov.w, cov.h, reduce ? 0 : t);
+    G.put(cfg.CX + x, cfg.CY + y, c[0], '', c[1]);
+  }
+  else for (let y = 0; y < cov.h; y++) for (let x = 0; x < cov.w; x++) {
     let col = DK.hexes[y][x];
     if (gp < 1 && !reduce) {
       const d = Math.abs(x + (cov.h - 1 - y) * 1.85 - gpos);
@@ -1010,8 +1051,8 @@ function drawDeck(t) {
   const title = tr.title.toUpperCase().slice(0, IW);
   for (let k = 0; k < title.length; k++) if (title[k] !== ' ') G.put(I.x + k, I.y + 2, title[k], '', hex(hue(t * 80 - k * 22), 95, 66));
   const putS = (x, y, str, col, cl = '') => { for (let k = 0; k < str.length; k++) if (str[k] !== ' ' || cl) G.put(x + k, y, str[k], cl, col); };
-  putS(I.x, I.y + 3, ARTIST.toLowerCase(), INK);
-  putS(I.x, I.y + 4, ALBUM.toLowerCase() + ' - ' + YEAR, MUTED);
+  putS(I.x, I.y + 3, tr.artist.toLowerCase().slice(0, IW), INK);
+  if (tr.album) putS(I.x, I.y + 4, tr.album.toLowerCase().slice(0, IW), MUTED);
   TRACKS.forEach((tk, j) => {
     const y = I.y + 6 + j, cur = j === M.i;
     const mark = tk.bad ? 'x' : cur ? (st === 'playing' ? '>' : '-') : ' ';
@@ -1085,6 +1126,570 @@ function deckTick(t, dt, visible) {
 chipViz.innerHTML = '<span>_</span>'.repeat(8);
 mountDeck();
 
+/* ================= THE BIG GUITAR: first thing on the page ================= */
+/* Beat grids and chords for every song were worked out offline from the audio (tempo, beats, then chords from the
+   harmonic content). The fretting hand plays those chords with made-up finger patterns, the picking hand strums the
+   song's accents, and each string also rings with the live spectrum around the note it is sounding. */
+const SONGS = {"sunny":{"dur":131.26,"bpm":136.0,"dp":3,"beats":[0.116,0.557,0.998,1.44,1.881,2.322,2.763,3.204,3.646,4.087,4.528,4.969,5.41,5.851,6.293,6.734,7.175,7.616,8.057,8.499,8.94,9.381,9.822,10.263,10.704,11.146,11.587,12.028,12.469,12.934,13.375,13.816,14.257,14.698,15.139,15.581,16.022,16.463,16.904,17.345,17.786,18.228,18.669,19.11,19.551,19.992,20.434,20.875,21.316,21.757,22.198,22.639,23.081,23.522,23.963,24.404,24.845,25.287,25.728,26.169,26.61,27.051,27.492,27.934,28.375,28.793,29.234,29.675,30.116,30.557,30.999,31.44,31.881,32.322,32.763,33.205,33.646,34.087,34.528,34.969,35.41,35.852,36.293,36.734,37.175,37.616,38.058,38.499,38.94,39.381,39.822,40.263,40.705,41.146,41.587,42.028,42.469,42.91,43.352,43.816,44.28,44.722,45.163,45.604,46.045,46.486,46.928,47.369,47.81,48.251,48.692,49.133,49.575,50.016,50.457,50.898,51.339,51.78,52.222,52.663,53.104,53.545,53.986,54.428,54.869,55.31,55.751,56.192,56.633,57.098,57.539,58.003,58.445,58.886,59.327,59.768,60.209,60.651,61.092,61.533,61.974,62.415,62.856,63.298,63.739,64.18,64.621,65.062,65.503,65.945,66.386,66.827,67.268,67.709,68.151,68.592,69.033,69.474,69.915,70.356,70.798,71.239,71.68,72.121,72.562,73.004,73.445,73.886,74.327,74.768,75.209,75.651,76.092,76.533,76.974,77.415,77.857,78.298,78.739,79.18,79.621,80.062,80.504,80.945,81.386,81.827,82.268,82.709,83.151,83.592,84.033,84.474,84.915,85.357,85.798,86.239,86.68,87.121,87.562,88.004,88.445,88.886,89.327,89.768,90.21,90.651,91.092,91.533,91.974,92.415,92.857,93.298,93.739,94.18,94.621,95.062,95.504,95.945,96.386,96.827,97.268,97.71,98.151,98.592,99.033,99.474,99.915,100.357,100.798,101.239,101.68,102.121,102.563,103.004,103.445,103.886,104.327,104.768,105.21,105.651,106.092,106.533,106.974,107.416,107.857,108.298,108.739,109.18,109.621,110.063,110.504,110.945,111.386,111.827,112.268,112.71,113.151,113.592,114.033,114.474,114.916,115.357,115.798,116.239,116.68,117.121,117.563,118.004,118.445,118.886,119.327,119.769,120.21,120.651,121.092,121.533,121.974,122.416,122.857,123.298,123.739,124.18,124.621,125.063,125.504,125.945,126.386,126.827,127.269,127.71,128.151,128.592,129.033,129.474,129.916,130.357,130.798],"ch":[[0,21],[11,4],[13,0],[17,4],[19,14],[21,21],[33,4],[35,0],[37,16],[39,14],[43,21],[47,10],[51,13],[53,24],[55,2],[59,21],[73,13],[77,21],[83,13],[85,4],[93,21],[107,4],[115,21],[129,16],[133,14],[137,16],[139,0],[143,21],[149,4],[155,14],[159,0],[165,21],[171,4],[175,14],[181,0],[187,21],[191,16],[197,14],[203,0],[207,21],[213,4],[217,14],[223,0],[229,21],[235,4],[239,0],[245,14],[249,24],[251,21],[263,4],[267,0],[273,14],[277,21],[287,16],[291,24]],"e8":"090411011210152091312343423211424342544522440410422512052291441351223211512341210221312373971309914102021037900532036009945231000910686061212227124932090010704249330001009905438062407601516553915235094433922610158717406352409513537361905233190349022180942052414295269171525290382120113216211122411131413172221122132712142213021312123230823143112130511142120120110321212521323030413112132104211512031114100321124212512130142015231106120301410165313130223222122201321014122201241041211220142201201322339090212113221322131011031213122201432111223311031212401202031214221101211231301110100090090099","en":"898999998888999987889898999989899999988999889735788513787477884678754878752676768877778999989999988888888887898988889898988887887865687687988788989888878778888888798997888878787788888787887888877878878888789888888877788868888688887889999889998899888338989889999999999999989888999999999998877311111"},"spoof":{"dur":83.45,"bpm":136.0,"dp":0,"beats":[0.046,0.488,0.929,1.37,1.811,2.252,2.694,3.135,3.576,4.017,4.458,4.899,5.341,5.782,6.246,6.687,7.152,7.593,8.034,8.475,8.916,9.358,9.799,10.24,10.681,11.122,11.564,12.005,12.446,12.887,13.328,13.769,14.187,14.629,15.07,15.511,15.952,16.393,16.834,17.276,17.717,18.158,18.599,19.04,19.482,19.923,20.364,20.805,21.246,21.711,22.152,22.616,23.057,23.499,23.94,24.381,24.822,25.287,25.728,26.169,26.61,27.051,27.492,27.934,28.375,28.816,29.28,29.722,30.163,30.604,31.045,31.486,31.927,32.369,32.81,33.251,33.692,34.133,34.598,35.039,35.48,35.921,36.386,36.827,37.268,37.709,38.15,38.615,39.056,39.497,39.938,40.38,40.821,41.262,41.703,42.144,42.609,43.05,43.491,43.932,44.397,44.838,45.279,45.72,46.184,46.626,47.067,47.508,47.972,48.437,48.901,49.342,49.807,50.248,50.689,51.13,51.572,52.013,52.477,52.918,53.359,53.801,54.242,54.683,55.124,55.565,56.007,56.424,56.842,57.26,57.702,58.143,58.584,59.025,59.466,59.907,60.349,60.813,61.254,61.695,62.137,62.578,63.019,63.46,63.901,64.366,64.807,65.248,65.689,66.13,66.572,67.013,67.477,67.942,68.383,68.824,69.265,69.73,70.171,70.635,71.1,71.541,72.005,72.446,72.887,73.329,73.77,74.234,74.675,75.117,75.558,76.022,76.463,76.904,77.346,77.787,78.228,78.669,79.11,79.552,79.993,80.434,80.898,81.34,81.781,82.222,82.663,83.104],"ch":[[0,8],[16,12],[18,24],[22,0],[26,10],[28,12],[32,8],[42,2],[48,12],[64,4],[76,14],[80,12],[88,21],[92,0],[96,3],[104,8],[106,15],[114,19],[116,16],[118,0],[122,8],[138,2],[144,12],[160,8],[172,17],[176,12],[186,24]],"e8":"7001501000005061410050000100511120004000000051311000510111008091834245323453480191416213330513354146449237357340537532624472547150316233260160333243506071507133205142931560502380413061031150310234107522333272241226728117782051079120309096417008924029959097643141312243560171316012350613354234419233367560436521616375451170059030109193648006903709559643500591000080941130014000","en":"20000001110000222100002231133335754544556545546554554455544554459658688897496997956669989557799697476868974958975536769764325555754544556545546554554455545554467536776775273664312111110000"},"dumps":{"dur":105.24,"bpm":107.5,"dp":0,"beats":[0.557,1.138,1.695,2.276,2.856,3.437,3.994,4.574,5.155,5.712,6.269,6.85,7.43,8.011,8.568,9.125,9.706,10.286,10.867,11.447,12.028,12.608,13.166,13.723,14.28,14.838,15.395,15.975,16.533,17.113,17.67,18.251,18.808,19.365,19.946,20.503,21.06,21.618,22.198,22.756,23.313,23.893,24.474,25.054,25.612,26.169,26.726,27.283,27.841,28.421,29.002,29.582,30.163,30.743,31.324,31.904,32.485,33.042,33.599,34.157,34.737,35.318,35.875,36.432,36.966,37.523,38.081,38.638,39.195,39.729,40.263,40.821,41.378,41.935,42.493,43.05,43.607,44.164,44.698,45.232,45.767,46.324,46.881,47.415,47.972,48.53,49.087,49.667,50.225,50.805,51.363,51.943,52.5,53.081,53.661,54.219,54.799,55.38,55.96,56.541,57.121,57.678,58.259,58.816,59.373,59.931,60.488,61.068,61.626,62.183,62.74,63.321,63.901,64.459,65.016,65.596,66.154,66.711,67.291,67.872,68.429,68.986,69.544,70.101,70.658,71.216,71.773,72.307,72.864,73.421,73.979,74.536,75.093,75.651,76.208,76.788,77.346,77.903,78.46,78.994,79.528,80.062,80.596,81.131,81.688,82.245,82.802,83.36,83.94,84.497,85.078,85.635,86.192,86.75,87.307,87.888,88.468,89.049,89.606,90.14,90.697,91.254,91.812,92.346,92.88,93.414,93.948,94.482,94.993,95.527,96.061,96.618,97.152,97.71,98.267,98.847,99.428,99.985,100.566,101.146,101.727,102.284,102.864,103.445,104.002,104.559,105.118],"ch":[[0,13],[8,0],[12,5],[16,0],[20,5],[22,12],[26,14],[30,12],[36,14],[38,12],[40,21],[44,14],[46,21],[52,14],[58,4],[62,21],[66,4],[68,14],[78,4],[82,12],[84,4],[92,14],[96,4],[100,14],[104,21],[108,14],[112,4],[120,21],[124,4],[136,21],[138,14],[146,12],[150,14],[152,12],[154,21],[158,14],[162,21],[164,16],[166,14],[168,17],[170,0],[174,5],[178,0],[182,24]],"e8":"70507040806050901071507001815160219090710090572051335414236951822041634153664992523249774136654152205722387538314353358123915472749050305329833912512286720149362111615332104174422424515622223154534063202722913056214734165199743463793382477213913733319130822313112555246143636244126417236431822030635154355992424259953156543262621202329554956710606090006143701090706000301000","en":"1110111221221112221211344344343434343348998999999999998999899999999999999999999899989998999899989998999899989999899999998999899999999998985344343434343338998999999998998884122111111000000"},"embosser":{"dur":103.07,"bpm":112.0,"dp":0,"beats":[0.534,1.068,1.602,2.136,2.67,3.228,3.785,4.319,4.876,5.41,5.968,6.502,7.059,7.593,8.127,8.684,9.242,9.776,10.333,10.867,11.424,11.958,12.492,13.05,13.607,14.141,14.675,15.232,15.766,16.3,16.811,17.322,17.833,18.344,18.878,19.412,19.969,20.503,21.06,21.595,22.152,22.686,23.243,23.8,24.335,24.869,25.403,25.96,26.517,27.051,27.585,28.119,28.677,29.211,29.745,30.302,30.859,31.393,31.927,32.461,33.019,33.553,34.11,34.667,35.225,35.782,36.316,36.85,37.407,37.941,38.475,39.01,39.544,40.078,40.612,41.123,41.633,42.167,42.701,43.236,43.77,44.327,44.861,45.418,45.952,46.51,47.044,47.578,48.112,48.646,49.18,49.737,50.294,50.852,51.386,51.943,52.477,53.034,53.568,54.126,54.683,55.217,55.751,56.308,56.866,57.423,57.957,58.491,59.025,59.582,60.14,60.697,61.231,61.765,62.299,62.856,63.39,63.925,64.482,65.039,65.573,66.13,66.688,67.222,67.779,68.336,68.87,69.404,69.962,70.496,71.03,71.587,72.144,72.678,73.213,73.77,74.304,74.861,75.418,75.952,76.51,77.044,77.578,78.112,78.646,79.18,79.714,80.248,80.782,81.316,81.827,82.338,82.872,83.406,83.963,84.497,85.031,85.566,86.1,86.634,87.144,87.679,88.189,88.723,89.258,89.792,90.326,90.86,91.394,91.928,92.462,92.996,93.53,94.064,94.598,95.132,95.666,96.2,96.734,97.268,97.802,98.337,98.871,99.405,99.939,100.473,101.007,101.541,102.075,102.609],"ch":[[0,14],[12,2],[16,14],[22,21],[26,14],[32,2],[38,14],[44,21],[48,14],[54,21],[58,14],[62,9],[64,2],[70,14],[76,21],[80,14],[98,18],[102,14],[108,21],[112,14],[118,21],[122,14],[128,21],[134,14],[140,21],[142,2],[152,21],[156,14],[162,21],[166,14],[172,21],[184,24]],"e8":"31101010402090903099403030909590102012208020909041904023149397721290904090311240809070077313112421384072583064817257316220562250209531547132336561434220243442504442314042900004054290105060408631324382669251121614607262611270607253434060412162015002516050965121524174912520403190256240216152214311354332963136703342655145823625231540456242315471111010211201021210202021102002110111","en":"1111344445556554444555555555545565655555559999888888898898888989999987879898899888898313334555555666655555566666555556666655544699998878989999988789899999888898988998888984211111111000000000"}};
+const stageEl = document.getElementById('stage'), gcv = document.getElementById('guitar'), gx = gcv.getContext('2d'),
+  bcv = document.getElementById('stage-bg'), bx = bcv.getContext('2d'), gChordEl = document.getElementById('g-chord');
+const CHN = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+const chordName = id => id == null || id < 0 || id >= 24 ? '' : CHN[id % 12] + (id >= 12 ? 'm' : '');
+for (const k in SONGS) {
+  const s = SONGS[k], nb = s.beats.length;
+  s.cb = new Int8Array(nb); s.seg = new Int32Array(nb); s.nx = new Int32Array(nb);
+  s.ch.forEach(([i, c], j) => { const end = j + 1 < s.ch.length ? s.ch[j + 1][0] : nb; for (let b = i; b < end; b++) { s.cb[b] = c; s.seg[b] = i; s.nx[b] = end; } });
+  s.acc = Array.from(s.e8, Number); s.nrg = Array.from(s.en, Number);
+}
+const beatAt = (s, t) => { const b = s.beats; if (t < b[0]) return -1; let lo = 0, hi = b.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (b[m] <= t) lo = m; else hi = m - 1; } return lo; };
+
+/* ----- geometry (grid cells; the guitar lies flat here and is rotated when drawn) ----- */
+const GW = 158, GH = 38, ROW0 = 16, NCELL = GW * GH;   // string s is on row ROW0 + s (0 = low E, on top)
+const BRIDGE = 12, NUT = 131, SCALE = NUT - BRIDGE, NFRET = 21;
+const fretPos = n => NUT - SCALE * (1 - Math.pow(2, -n / 12));
+const FX = [NUT]; for (let n = 1; n <= NFRET; n++) FX.push(Math.round(fretPos(n)));
+const FRET_AT = new Set(FX.slice(1));
+const tipX = n => n <= 0 ? NUT - 2 : Math.round(fretPos(n) + 0.42 * (fretPos(n - 1) - fretPos(n)));
+const OPEN_HZ = [82.41, 110, 146.83, 196, 246.94, 329.63];
+const POST = [137, 140, 143, 146, 149, 152];
+const PICK_X = 27;
+
+/* chord shapes: frets per string (-1 muted) and which finger frets it */
+const OPEN_SHAPES = {
+  C: [[-1, 3, 2, 0, 1, 0], [0, 3, 2, 0, 1, 0]], D: [[-1, -1, 0, 2, 3, 2], [0, 0, 0, 1, 3, 2]],
+  E: [[0, 2, 2, 1, 0, 0], [0, 2, 3, 1, 0, 0]], G: [[3, 2, 0, 0, 0, 3], [2, 1, 0, 0, 0, 3]],
+  A: [[-1, 0, 2, 2, 2, 0], [0, 0, 1, 2, 3, 0]], Am: [[-1, 0, 2, 2, 1, 0], [0, 0, 2, 3, 1, 0]],
+  Em: [[0, 2, 2, 0, 0, 0], [0, 2, 3, 0, 0, 0]], Dm: [[-1, -1, 0, 2, 3, 1], [0, 0, 0, 2, 3, 1]],
+};
+const SHAPES = [];
+for (let id = 0; id < 24; id++) {
+  const name = chordName(id), pc = id % 12, minor = id >= 12;
+  if (OPEN_SHAPES[name]) { const [frets, fingers] = OPEN_SHAPES[name]; SHAPES.push({ name, frets, fingers, barre: null }); continue; }
+  const rE = (pc + 8) % 12, rA = (pc + 3) % 12, e = rE >= 1 && (rA < 1 || rE <= rA), r = e ? rE : rA;
+  SHAPES.push({
+    name,
+    frets: e ? (minor ? [r, r + 2, r + 2, r, r, r] : [r, r + 2, r + 2, r + 1, r, r]) : (minor ? [-1, r, r + 2, r + 2, r + 1, r] : [-1, r, r + 2, r + 2, r + 2, r]),
+    fingers: e ? (minor ? [1, 3, 4, 1, 1, 1] : [1, 3, 4, 2, 1, 1]) : (minor ? [0, 1, 3, 4, 2, 1] : [0, 1, 2, 3, 4, 1]),
+    barre: { fret: r, from: e ? 0 : 1 },
+  });
+}
+
+/* ----- static art: body, pickguard, pickups, bridge, knobs, neck edges, headstock ----- */
+const SCH = new Array(NCELL).fill(''), SCO = new Array(NCELL).fill(''), BACK = new Uint8Array(NCELL);
+const gi = (x, y) => (x < 0 || y < 0 || x >= GW || y >= GH) ? -1 : y * GW + x;
+const sput = (x, y, ch, co) => { const i = gi(Math.round(x), Math.round(y)); if (i >= 0) { SCH[i] = ch; SCO[i] = co; BACK[i] = 1; } };
+function catmull(pts, k = 10) {
+  const out = [], n = pts.length;
+  for (let i = 0; i < n; i++) {
+    const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+    for (let j = 0; j < k; j++) {
+      const t = j / k, t2 = t * t, t3 = t2 * t, c = a => 0.5 * (2 * p1[a] + (-p0[a] + p2[a]) * t + (2 * p0[a] - 5 * p1[a] + 4 * p2[a] - p3[a]) * t2 + (-p0[a] + 3 * p1[a] - 3 * p2[a] + p3[a]) * t3);
+      out.push([c(0), c(1)]);
+    }
+  }
+  return out;
+}
+function inPoly(p, x, y) {
+  let c = false;
+  for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+    const xi = p[i][0], yi = p[i][1], xj = p[j][0], yj = p[j][1];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c;
+  }
+  return c;
+}
+function polyMask(pts) { const p = catmull(pts), m = new Uint8Array(NCELL); for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) if (inPoly(p, x, y)) m[y * GW + x] = 1; return m; }
+/* outline character for an outside cell, from the direction of the shape next to it */
+function rimChar(m, x, y) {
+  if (m[gi(x, y)]) return null;
+  let near = false;
+  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const i = gi(x + dx, y + dy); if (i >= 0 && m[i]) near = true; }
+  if (!near) return null;
+  let vx = 0, vy = 0;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const i = gi(x + dx, y + dy); if ((dx || dy) && i >= 0 && m[i]) { vx += dx; vy += dy; } }
+  const a = Math.atan2(vy * 1.9, vx) * 180 / Math.PI;
+  if (a > 70 && a <= 110) return ['_', vx, vy];
+  if (a < -70 && a >= -110) return ['-', vx, vy];
+  if (a > -25 && a <= 25) return ['(', vx, vy];
+  if (a > 155 || a <= -155) return [')', vx, vy];
+  if (a > 25 && a <= 70) return ['/', vx, vy];
+  if (a > 110 && a <= 155) return ['\\', vx, vy];
+  if (a < -25 && a >= -70) return ['\\', vx, vy];
+  return ['/', vx, vy];
+}
+function depth(m) {   /* how far each inside cell is from the edge (for bevel shading) */
+  const d = new Uint8Array(NCELL); let cur = m.slice();
+  for (let k = 1; k <= 6; k++) {
+    const nxt = new Uint8Array(NCELL);
+    for (let i = 0; i < NCELL; i++) if (cur[i]) { d[i] = k; const x = i % GW, y = (i / GW) | 0; if (cur[gi(x - 1, y)] && cur[gi(x + 1, y)] && (k % 2 || (cur[gi(x, y - 1)] && cur[gi(x, y + 1)]))) nxt[i] = 1; }
+    cur = nxt;
+  }
+  return d;
+}
+const BODY = polyMask([[0.6, 18.5], [1.3, 12], [3.6, 7], [7.6, 3.6], [13, 2], [20, 2.2], [27, 3.6], [33, 5.2], [38, 5.6], [44, 4.6], [50, 3.4], [56, 3.6], [60.5, 5],
+  [62.5, 6.8], [61, 8.6], [57, 10.2], [53.6, 12.4], [51.6, 14.8], [51.6, 22.2], [53.6, 24.6], [56, 27.4], [57.2, 29.8], [55.5, 31.7], [51, 32.3], [45, 32.3],
+  [39, 32.7], [33, 33.3], [26, 34.5], [19, 35.4], [12, 35.1], [6.5, 32.7], [2.8, 28.2], [1, 23.6]]);
+const GUARD = polyMask([[16.5, 10.2], [24, 8.2], [34, 8.4], [42, 9.3], [48, 11.2], [51, 14.6], [51, 22.6], [48.5, 26], [43.5, 28.7], [37, 30], [30, 29.7], [24, 28.2],
+  [19.5, 26], [16.6, 23.8], [15.6, 21], [15.6, 15]]);
+const HEAD = polyMask([[NUT - 0.5, 14.6], [134, 14.2], [136.5, 12.6], [141, 12.4], [151, 15.4], [156.5, 18.2], [157.2, 21], [155.4, 23.2], [147, 23.4],
+  [137, 23.2], [133.5, 22.6], [NUT - 0.5, 22.4]]);
+const neckZone = (x, y) => x >= 50 && x <= NUT && y >= 15 && y <= 22;
+{
+  const bd = depth(BODY), hd = depth(HEAD);
+  const RAMP = ':-=+*#%@';
+  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
+    const i = y * GW + x;
+    if (BODY[i] && !GUARD[i]) {      /* glossy red-orange body */
+      const bev = Math.min(1, (bd[i] - 1) / 4), s = x / 62 * 0.75 + y / 37, hl = Math.exp(-Math.pow((s - 0.62) / 0.09, 2));
+      const b = Math.max(0, Math.min(1, 0.22 + 0.42 * bev + 0.5 * hl - 0.18 * y / 37));
+      sput(x, y, RAMP[Math.min(7, Math.floor(b * 8))], hex(6 + 16 * b, 88, 24 + 40 * b));
+    } else if (GUARD[i]) {
+      const b = 0.55 + 0.35 * Math.exp(-Math.pow((x / 62 * 0.7 + y / 37 - 0.6) / 0.12, 2));
+      sput(x, y, '.', hex(42, 30, 58 + 30 * b));
+    } else if (HEAD[i]) {
+      const b = Math.min(1, 0.3 + 0.18 * hd[i] + 0.3 * Math.exp(-Math.pow((x - 145) / 5 - (y - 17) / 2, 2)));
+      sput(x, y, RAMP[Math.min(7, Math.floor(b * 6))], hex(28, 62, 26 + 34 * b));
+    }
+  }
+  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
+    const i = y * GW + x;
+    if (BODY[i] && !GUARD[i]) { const r = rimChar(GUARD, x, y); if (r) sput(x, y, r[0], '#cfc3a8'); }
+    if (!BODY[i] && !neckZone(x, y)) { const r = rimChar(BODY, x, y); if (r) sput(x, y, r[0], r[2] > 0 || r[1] > 0 ? '#ff9b7d' : '#a82c1c'); }
+    if (!HEAD[i] && x > NUT) { const r = rimChar(HEAD, x, y); if (r) sput(x, y, r[0], r[2] > 0 ? '#e6b27c' : '#7a4a26'); }
+  }
+  /* neck: edges, side dots */
+  for (let x = 50; x < NUT; x++) { sput(x, 15, '_', '#a8754a'); sput(x, 22, '-', '#6e4528'); }
+  for (const n of [3, 5, 7, 9, 15, 17, 19, 21]) sput(Math.round((fretPos(n) + fretPos(n - 1)) / 2), 15, 'o', '#f2ead8');
+  { const c = (fretPos(12) + fretPos(11)) / 2; sput(c - 1, 15, 'o', '#f2ead8'); sput(c + 1, 15, 'o', '#f2ead8'); }
+  /* pickups: covers above and below the strings */
+  for (const px of [21, 31, 41]) {
+    sput(px - 1, 14, '.', '#f4efe4'); sput(px, 14, '-', '#f4efe4'); sput(px + 1, 14, '.', '#f4efe4');
+    sput(px - 1, 15, '|', '#f4efe4'); sput(px, 15, 'o', '#b9bfcc'); sput(px + 1, 15, '|', '#f4efe4');
+    sput(px - 1, 22, '|', '#f4efe4'); sput(px, 22, 'o', '#b9bfcc'); sput(px + 1, 22, '|', '#f4efe4');
+    sput(px - 1, 23, "'", '#f4efe4'); sput(px, 23, '-', '#f4efe4'); sput(px + 1, 23, "'", '#f4efe4');
+  }
+  /* bridge + saddles */
+  for (let x = 7; x <= 13; x++) { sput(x, 15, x === 7 || x === 13 ? '.' : '-', '#c9ced8'); sput(x, 22, x === 7 || x === 13 ? "'" : '-', '#9aa1b0'); }
+  for (let s = 0; s < 6; s++) { sput(7, ROW0 + s, '|', '#c9ced8'); sput(8, ROW0 + s, '=', '#8d94a3'); sput(9, ROW0 + s, '=', '#8d94a3'); sput(10, ROW0 + s, '[', '#c9ced8'); sput(11, ROW0 + s, ']', '#c9ced8'); sput(12, ROW0 + s, 'o', '#e3e7ef'); }
+  /* knobs, switch, jack, strap buttons */
+  for (const [kx, ky] of [[28, 26], [33, 27.5], [38.5, 28]]) { sput(kx - 1, ky, '(', '#f4efe4'); sput(kx, ky, 'o', '#9aa1b0'); sput(kx + 1, ky, ')', '#f4efe4'); }
+  sput(45, 25, '/', '#f4efe4'); sput(46, 24, 'o', '#f4efe4');
+  sput(46, 31, '@', '#c9ced8'); sput(0, 18, 'o', '#c9ced8'); sput(61, 6, 'o', '#c9ced8');
+  /* tuner posts and keys */
+  for (let s = 0; s < 6; s++) {
+    sput(POST[s], ROW0 + s, '@', '#e3e7ef');
+    let ty = ROW0 + s; while (ty > 0 && HEAD[gi(POST[s], ty - 1)]) ty--;
+    sput(POST[s], ty - 1, 'O', '#d7dbe4'); sput(POST[s] - 1, ty - 1, '(', '#9aa1b0'); sput(POST[s] + 1, ty - 1, ')', '#9aa1b0');
+  }
+  /* strings are drawn live: keep their cells empty (but backed) */
+  for (let s = 0; s < 6; s++) for (let x = BRIDGE + 1; x < POST[s]; x++) { const i = gi(x, ROW0 + s); SCH[i] = ''; BACK[i] = 1; }
+}
+
+/* ----- live state ----- */
+const STR = [0, 1, 2, 3, 4, 5].map(s => ({ a: 0, ph: R() * 6, fret: 0, res: 0, hue: 0 }));
+const FING = [0, 1, 2, 3].map(f => ({ x: tipX(2) - f * 3, y: 22.6, p: 0 }));
+const GS = { palm: 118, pick: { y: ROW0 - 1.2, from: ROW0 - 1.2, to: ROW0 - 1.2, t0: 0, dur: 0.1 }, lastE: -99, key: '', queue: [], clockCT: -1, clockPerf: 0,
+  chord: -1, shape: null, bass: 0, lvl: 0, hueBase: 0, flash: 0 };
+const pluck = (s, amp) => { const st = STR[s]; st.a = Math.min(1.25, Math.max(st.a, amp)); };
+
+/* song clock: audio.currentTime is coarse in some browsers, so interpolate between its updates */
+function songTime(now) {
+  if (M.state !== 'playing') return audio.currentTime || 0;
+  const ct = audio.currentTime;
+  if (ct !== GS.clockCT) { GS.clockCT = ct; GS.clockPerf = now; }
+  return ct + Math.min(0.25, (now - GS.clockPerf) / 1000);
+}
+
+/* where every finger should be right now, and what each string frets */
+function handPlan(song, t) {
+  const plan = { fing: [], palm: 0, frets: [0, 0, 0, 0, 0, 0], shape: null, next: null };
+  let bi = song ? beatAt(song, t) : -1;
+  if (!song) { plan.shape = SHAPES[21]; }           /* idle: A minor */
+  else {
+    const b = Math.max(0, bi), c = song.cb[b];
+    plan.shape = c < 24 ? SHAPES[c] : null;
+    const nb = song.nx[b], tNext = nb < song.beats.length ? song.beats[nb] : 1e9, tStart = song.beats[song.seg[b]];
+    const nextC = nb < song.beats.length ? song.cb[nb] : 24;
+    plan.lift = t > tNext - 0.17 && nextC < 24;
+    plan.start = tStart; plan.next = nextC < 24 ? SHAPES[nextC] : null;
+    const step = (song.beats[b + 1] || song.beats[b] + 60 / song.bpm) - song.beats[b], ph = Math.max(0, (t - song.beats[b]) / step) * 2;
+    plan.bar = Math.floor((b - song.dp) / 4); plan.eighth = ((b - song.dp) % 4 + 4) % 4 * 2 + (ph >= 1 ? 1 : 0); plan.frac8 = ph % 1;
+    plan.energy = song.nrg[b] || 0;
+  }
+  const sh = plan.lift ? plan.next : plan.shape;
+  if (!sh) {   /* no chord: hand relaxes just under the neck */
+    for (let f = 0; f < 4; f++) plan.fing.push({ x: GS.palm + KN[f], y: 22.8, p: 0, rest: true });
+    plan.palm = GS.palm; plan.frets = [0, 0, 0, 0, 0, 0];
+    return plan;
+  }
+  /* finger patterns on top of the chord: hammer-ons, alternating bass, chops (picked per bar from the song) */
+  const pat = song ? (hash(plan.bar, song.bpm) * 4) | 0 : 0, e = plan.eighth | 0;
+  const frets = sh.frets.slice(), fingers = sh.fingers.slice();
+  let extra = null;
+  if (song && !plan.lift && pat === 1 && (e === 2 || e === 3 || e === 6)) {          /* a free finger hammers on two frets up */
+    const free = [4, 3, 2].find(f => !fingers.includes(f));
+    let s = 4; while (s > 0 && frets[s] < 0) s--;
+    if (free) extra = { f: free, s, fret: Math.max(frets[s], sh.barre ? sh.barre.fret : 0, 0) + 2 };
+  }
+  if (song && !plan.lift && pat === 2 && e >= 4) {                                     /* alternating bass in the second half of the bar */
+    let s = 0; while (s < 5 && frets[s] < 0) s++;
+    if (s === 1 && frets[1] > 0 && fingers[1] > 1) { frets[0] = frets[1]; fingers[0] = fingers[1]; frets[1] = -1; fingers[1] = 0; }
+    else if (s === 1 && frets[1] === 0) { frets[0] = 0; frets[1] = -1; }
+    else if (s === 0 && fingers[0] > 1 && frets[0] > 0) { frets[1] = frets[0] - 1; fingers[1] = fingers[0]; frets[0] = -1; fingers[0] = 0; }
+  }
+  plan.chop = !!(song && !plan.lift && pat === 3 && plan.energy >= 5 && e % 2 === 1 && plan.frac8 > 0.45);   /* fingers ease off: muted chop */
+  const chop = plan.chop ? 0.3 : 1;
+  const xs = [];
+  for (let f = 1; f <= 4; f++) {
+    let tgt = null;
+    if (f === 1 && sh.barre) tgt = { x: tipX(sh.barre.fret), y: ROW0 + sh.barre.from, bar: sh.barre.from, fret: sh.barre.fret, p: 1 };
+    else { const s = fingers.indexOf(f); if (s >= 0 && frets[s] > 0) tgt = { x: tipX(frets[s]), y: ROW0 + s, s, fret: frets[s], p: 1 }; }
+    if (extra && extra.f === f) { tgt = { x: tipX(extra.fret), y: ROW0 + extra.s, s: extra.s, fret: extra.fret, p: 1 }; frets[extra.s] = extra.fret; }
+    if (tgt) {
+      const order = sh.barre ? f - 1 : [3, 1, 0, 2][f - 1];
+      if (plan.lift) tgt.p = 0;
+      else if (song && t < plan.start + 0.035 * order) tgt.p = 0;     /* fingers land one after another */
+      tgt.p *= chop;
+    }
+    plan.fing.push(tgt);
+  }
+  /* fingers on the same fret sit side by side (index nearest the nut) so none hides another */
+  for (let i = 0; i < 4; i++) {
+    const a = plan.fing[i]; if (!a || a.bar != null || a.spread) continue;
+    const grp = plan.fing.filter(b => b && b.bar == null && b.fret === a.fret);
+    grp.forEach((b, j) => { b.x += ((grp.length - 1) / 2 - j) * 2.8; b.spread = true; });
+  }
+  for (const tg of plan.fing) if (tg) xs.push(tg.x);
+  const mid = xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : GS.palm;
+  plan.palm = mid - 0.5;
+  for (let f = 0; f < 4; f++) if (!plan.fing[f]) plan.fing[f] = { x: plan.palm + KN[f] * 0.8, y: 22.9, p: 0, rest: true };
+  for (let s = 0; s < 6; s++) plan.frets[s] = frets[s];
+  return plan;
+}
+
+/* events for each new eighth note: strums on accents/downbeats, single picked notes otherwise */
+function playEighth(song, k, tEighth, frets) {
+  const acc = song.acc[k] || 0, nrg = song.nrg[k >> 1] || 0, bar8 = ((k - song.dp * 2) % 8 + 8) % 8;
+  const played = []; for (let s = 0; s < 6; s++) if (frets[s] >= 0) played.push(s);
+  if (acc >= 6 || (bar8 === 0 && nrg >= 3)) {
+    const down = k % 2 === 0, order = down ? played : played.slice().reverse(), amp = 0.45 + 0.06 * acc;
+    order.forEach((s, j) => GS.queue.push({ t: tEighth + j * 0.011, s, amp }));
+    GS.pick = { from: down ? ROW0 - 1.2 : ROW0 + 6.2, to: down ? ROW0 + 6.2 : ROW0 - 1.2, t0: tEighth - 0.01, dur: 0.075, y: GS.pick.y };
+    if (acc >= 7 || bar8 === 0) bgRipple(0.5 + acc / 18);
+    if (acc >= 8) bgNote();
+  } else if (acc >= 3 || nrg >= 5) {
+    const ARP = [0, 4, 3, 5, 0, 4, 3, 4], idx = ARP[bar8];
+    const s = idx === 0 ? played[0] : played[Math.min(played.length - 1, Math.max(0, played.length - 6 + idx))];
+    if (s != null) {
+      GS.queue.push({ t: tEighth, s, amp: 0.32 + 0.06 * acc });
+      GS.pick = { from: GS.pick.y, to: ROW0 + s + 0.6, t0: tEighth - 0.05, dur: 0.06, y: GS.pick.y };
+    }
+  }
+}
+
+/* ----- per-frame audio features shared by the strings and the background ----- */
+const AF = { bass: 0, mid: 0, high: 0, lvl: 0, bands: new Float32Array(64) };
+function audioFeatures(t, song, songT) {
+  const live = M.state === 'playing';
+  if (live && M.an) {
+    M.an.getByteFrequencyData(M.bins);
+    const nb = M.bins.length, hz = M.ctx.sampleRate / M.an.fftSize, avg = (a, b) => { let s = 0, n = 0; for (let j = Math.max(1, Math.floor(a / hz)); j <= Math.min(nb - 1, Math.ceil(b / hz)); j++) { s += M.bins[j]; n++; } return n ? s / n / 255 : 0; };
+    AF.bass = avg(40, 140); AF.mid = avg(300, 2000); AF.high = avg(3000, 9000); AF.lvl = avg(40, 9000);
+    for (let i = 0; i < 64; i++) AF.bands[i] = avg(45 * Math.pow(300, i / 64), 45 * Math.pow(300, (i + 1) / 64));
+    for (let s = 0; s < 6; s++) {   /* how loud is the note this string is sounding */
+      const f = OPEN_HZ[s] * Math.pow(2, Math.max(0, STR[s].fret) / 12), j = Math.round(f / hz), j2 = Math.round(2 * f / hz);
+      const v = Math.max(M.bins[j - 1] || 0, M.bins[j] || 0, M.bins[j + 1] || 0, 0.8 * (M.bins[j2] || 0)) / 255;
+      STR[s].res = Math.max(0, Math.min(1, (v - 0.5) / 0.4));
+    }
+  } else if (live && song) {   /* no analyser (opened as a local file): fake it from the beat grid */
+    const b = Math.max(0, beatAt(song, songT)), ph = (songT - song.beats[b]) / ((song.beats[b + 1] || song.beats[b] + 0.5) - song.beats[b]);
+    const kick = Math.exp(-ph * 5) * (song.nrg[b] / 9);
+    AF.bass = 0.35 + 0.55 * kick; AF.mid = 0.4 + 0.2 * Math.sin(t * 3); AF.high = 0.3 + 0.2 * Math.sin(t * 7); AF.lvl = 0.45 + 0.3 * kick;
+    for (let i = 0; i < 64; i++) AF.bands[i] = Math.max(0, (0.75 - 0.5 * i / 64) * (0.45 + 0.35 * Math.sin(t * 2.1 + i * 0.4) * Math.sin(t * 1.3 - i * 0.17)) + (i < 10 ? 0.4 * kick : 0));
+    for (let s = 0; s < 6; s++) STR[s].res = 0;
+  } else {
+    AF.bass *= 0.9; AF.mid *= 0.9; AF.high *= 0.9; AF.lvl *= 0.9;
+    for (let i = 0; i < 64; i++) AF.bands[i] *= 0.9;
+    for (let s = 0; s < 6; s++) STR[s].res = 0;
+  }
+}
+
+/* ----- drawing ----- */
+const GL = { f: 10, cw: 6, ch: 11.5, theta: 0.5, cx: 0, cy: 0, W: 0, H: 0, dpr: 1, off: null };
+const DCH = new Array(NCELL).fill(''), DCO = new Array(NCELL).fill(''), DBK = new Uint8Array(NCELL); let DL = [];
+const dput = (x, y, ch, co, back = 1) => { const i = gi(Math.round(x), Math.round(y)); if (i < 0) return; if (!DCH[i]) DL.push(i); DCH[i] = ch; DCO[i] = co; DBK[i] = back; };
+const FONT = f => f + 'px "JetBrains Mono", Consolas, Menlo, monospace';
+
+function gLayout() {
+  const W = stageEl.clientWidth, H = stageEl.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+  for (const c of [gcv, bcv]) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
+  gx.font = FONT(100); const adv = gx.measureText('M').width / 100 || 0.6;
+  const room = H - Math.min(120, H * 0.16);   /* leave space for the song line + scroll hint */
+  const lw = GW * adv, lh = GH * 1.12;
+  const fit = th => { const c = Math.cos(th), s = Math.sin(th); return Math.min((W * 0.96) / (lw * c + lh * s), (room * 0.96) / (lw * s + lh * c)); };
+  let best = 0; const angles = []; for (let d = 26; d <= 90; d += 2) { const f = fit(d * Math.PI / 180); angles.push([d, f]); best = Math.max(best, f); }
+  const pick = angles.find(([, f]) => f >= best * 0.93);
+  GL.theta = pick[0] * Math.PI / 180; GL.f = pick[1]; GL.cw = adv * GL.f; GL.ch = 1.12 * GL.f;
+  GL.W = W; GL.H = H; GL.dpr = dpr; GL.cx = W / 2; GL.cy = room / 2 + Math.min(10, H * 0.01);
+  /* pre-render the static guitar once per size */
+  const off = GL.off || document.createElement('canvas'), ox = off.getContext('2d');
+  off.width = Math.ceil(GW * GL.cw * dpr); off.height = Math.ceil(GH * GL.ch * dpr);
+  ox.setTransform(dpr, 0, 0, dpr, 0, 0); ox.font = FONT(GL.f); ox.textBaseline = 'middle';
+  ox.fillStyle = '#070506';
+  for (let i = 0; i < NCELL; i++) if (BACK[i]) ox.fillRect((i % GW) * GL.cw - 0.3, ((i / GW) | 0) * GL.ch - 0.3, GL.cw + 0.6, GL.ch + 0.6);
+  for (let i = 0; i < NCELL; i++) if (SCH[i]) { ox.fillStyle = SCO[i]; ox.fillText(SCH[i], (i % GW) * GL.cw, ((i / GW) | 0) * GL.ch + GL.ch / 2); }
+  GL.off = off;
+  bgLayout();
+}
+
+function gDraw(t, dt) {
+  const tr = TRACKS[M.i], song = SONGS[tr && tr.key], live = M.state === 'playing';
+  const now = performance.now(), songT = songTime(now);
+  if (GS.key !== (tr && tr.key)) { GS.key = tr && tr.key; GS.lastE = -99; GS.queue = []; }
+  audioFeatures(t, song, songT);
+
+  /* timeline → events */
+  const plan = handPlan(song && M.state !== 'idle' && M.state !== 'missing' ? song : null, songT);
+  if (live && song) {
+    const b = beatAt(song, songT);
+    if (b >= 0) {
+      const step = (song.beats[b + 1] || song.beats[b] + 0.44) - song.beats[b];
+      const k = b * 2 + (songT - song.beats[b] >= step / 2 ? 1 : 0);
+      if (k !== GS.lastE) {
+        if (k < GS.lastE || k - GS.lastE > 3) GS.lastE = k - 1;   /* after a seek, don't replay the backlog */
+        for (let e = GS.lastE + 1; e <= k; e++) playEighth(song, e, song.beats[e >> 1] + (e & 1) * step / 2, plan.frets);
+        GS.lastE = k;
+      }
+    }
+    const c = song.cb[Math.max(0, b)];
+    if (c !== GS.chord) { GS.chord = c; if (c < 24) GS.hueBase = (c % 12) * 30; gChordEl.textContent = c < 24 ? chordName(c) : '-'; }
+  }
+  GS.queue = GS.queue.filter(q => { if (q.t <= songT) { pluck(q.s, q.amp * (live ? 1 : 0)); return false; } return songT - q.t < 1 && live; });
+
+  /* fingers glide to their targets */
+  const kPos = Math.min(1, dt * 22), kP = Math.min(1, dt * 34);
+  for (let f = 0; f < 4; f++) {
+    const tg = plan.fing[f], F = FING[f];
+    F.x += (tg.x - F.x) * kPos; F.y += (tg.y - F.y) * kPos; F.p += (tg.p - F.p) * kP; F.bar = tg.bar; F.rest = tg.rest;
+  }
+  GS.palm += (plan.palm - GS.palm) * Math.min(1, dt * 14);
+  for (let s = 0; s < 6; s++) {
+    const st = STR[s], want = plan.frets[s];
+    let fretted = want <= 0 ? want : 0;
+    if (want > 0) for (let f = 0; f < 4; f++) {   /* a string sounds fretted once a finger has landed on it (or the barre covers it) */
+      const F = FING[f], tg = plan.fing[f];
+      if (!tg || tg.rest || F.p < 0.5 || Math.abs(F.x - tg.x) > 1.5) continue;
+      if (tg.s === s) fretted = Math.max(fretted, tg.fret);
+      else if (tg.bar != null && s >= tg.bar && tg.fret <= want) fretted = Math.max(fretted, tg.fret);
+    }
+    if (want > 0 && fretted === 0 && plan.chop) fretted = -1;
+    st.fret = fretted;
+    const tau = st.fret < 0 ? 0.08 : 0.55 + 0.12 * (5 - s);
+    st.a *= Math.exp(-dt / tau);
+    st.ph += dt * (2 * Math.PI) * (6.5 + 1.7 * s + 3 * st.a);
+  }
+  /* picking hand */
+  const P = GS.pick, pu = Math.max(0, Math.min(1, (songT - P.t0) / P.dur));
+  P.y = live ? P.from + (P.to - P.from) * (pu * pu * (3 - 2 * pu)) : P.y + (ROW0 - 1.2 - P.y) * Math.min(1, dt * 4);
+
+  /* --- build the live cells --- */
+  for (const i of DL) DCH[i] = ''; DL = []; AL.length = 0;
+  for (let s = 0; s < 6; s++) {
+    const st = STR[s], y = ROW0 + s, end = st.fret > 0 ? FX[st.fret] : NUT;
+    const A = Math.min(1.2, Math.max(st.a, 0.7 * st.res * (live ? 1 : 0))), hue = hueOf(s * 52 + 200 + t * 25);
+    const wound = s < 3, still = wound ? '=' : '-', stillCo = wound ? '#9da3b2' : '#c4c9d4';
+    for (let x = BRIDGE + 1; x < POST[s]; x++) {
+      if (x === NUT) { dput(x, y, '|', '#f2ead8', 0); continue; }
+      if (x > NUT) { dput(x, y, '-', '#868c9c', 0); continue; }
+      if (x > end || st.fret < 0) { dput(x, y, FRET_AT.has(x) ? '|' : still, FRET_AT.has(x) ? '#8c8f98' : '#5d6270', 0); continue; }
+      const u = (x - BRIDGE) / (end - BRIDGE), env = Math.sin(Math.PI * u), amp = A * env;
+      if (amp < 0.07) { dput(x, y, FRET_AT.has(x) ? '|' : still, FRET_AT.has(x) ? '#b9bcc6' : stillCo, 0); continue; }
+      const d = amp * Math.sin(st.ph) + 0.3 * A * Math.sin(2 * Math.PI * u) * Math.sin(2 * st.ph + 1);
+      dput(x, y, d > 0.2 ? "'" : d < -0.2 ? '_' : '~', hex(hue, 45 + 50 * Math.min(1, A), 62 + 24 * Math.min(1, A)), 0);
+    }
+  }
+  /* rainbow TCO on the headstock */
+  'TCO'.split('').forEach((c, k) => dput(147 + k, 17, c, hex(hueOf(t * 90 - k * 40), 95, 64), 1));
+  drawFrettingHand(t);
+  drawPickingHand(t, live);
+
+  /* --- paint --- */
+  const g = gx, { cw, ch } = GL;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, gcv.width, gcv.height);
+  g.setTransform(GL.dpr, 0, 0, GL.dpr, 0, 0);
+  g.translate(GL.cx, GL.cy); g.rotate(-GL.theta); g.translate(-GW * cw / 2, -GH * ch / 2);
+  g.drawImage(GL.off, 0, 0, GW * cw, GH * ch);
+  const glow = Math.max(0, AF.bass - 0.35) * 1.1;
+  if (glow > 0.02) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(0.55, glow); g.drawImage(GL.off, 0, 0, GW * cw, GH * ch); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+  g.font = FONT(GL.f); g.textBaseline = 'middle';
+  g.fillStyle = '#070506';
+  for (const i of DL) if (DBK[i]) g.fillRect((i % GW) * cw - 0.3, ((i / GW) | 0) * ch - 0.3, cw + 0.6, ch + 0.6);
+  let last = '';
+  for (const i of DL) { if (DCO[i] !== last) { g.fillStyle = last = DCO[i]; } g.fillText(DCH[i], (i % GW) * cw, ((i / GW) | 0) * ch + ch / 2); }
+  for (const [x, y, c, co, a] of AL) {   /* hands: dark backing so they cover the strings, then the glyph */
+    g.globalAlpha = a; g.fillStyle = '#070506'; g.fillRect(x * cw - 0.3, y * ch - 0.3, cw + 0.6, ch + 0.6);
+    g.fillStyle = co; g.fillText(c, x * cw, y * ch + ch / 2);
+  }
+  g.globalAlpha = 1;
+  bgDraw(t, dt, live);
+}
+const hueOf = v => ((v % 360) + 360) % 360;
+
+const SKIN3 = '#9c6446', BS = String.fromCharCode(92);   /* backslash */
+const AL = [];   /* hand + arm cells, painted on top of everything; they may leave the grid and can fade out */
+const aput = (x, y, ch, co, a = 1) => { if (a > 0.03) AL.push([Math.round(x), Math.round(y), ch, co, a]); };
+const skinCo = b => hex(24, 55, 26 + 50 * Math.max(0, Math.min(1, b)));
+const SK_RAMP = '.:-==+';
+/* one row of an arm, lit from the upper left. kind: 0 skin, 1 ribbed cuff, 2 christmas-sweater sleeve (k = row along the arm) */
+function limbRow(xl, xr, y, le, re, a, lift = 0, kind = 0, k = 0) {
+  const l = Math.round(xl), r = Math.round(xr);
+  for (let x = l; x <= r; x++) {
+    if (x === l || x === r) { aput(x, y, x === l ? le : re, kind ? '#1f4a2c' : SKIN3, a); continue; }
+    const u = (x - l) / Math.max(1, r - l) * 2 - 1, b = Math.max(0, Math.min(1, 0.3 + 0.5 * (1 - u * u) - 0.2 * u + lift));
+    if (kind === 0) aput(x, y, SK_RAMP[Math.min(5, Math.floor(b * 6))], skinCo(b), a);
+    else if (kind === 1) aput(x, y, '|', hex(0, 0, 62 + 30 * b), a);
+    else if (k % 6 === 3) aput(x, y, (x & 1) ? 'x' : '*', (x & 1) ? hex(0, 72, 38 + 22 * b) : hex(40, 40, 70 + 22 * b), a);
+    else aput(x, y, SK_RAMP[Math.min(5, Math.floor(b * 6))], hex(140, 48, 14 + 32 * b), a);
+  }
+}
+const KN = [5, 1.7, -1.7, -5];   /* knuckles, index (toward the nut) to pinky */
+function drawFrettingHand(t) {
+  const pc = GS.palm, KY = 24;
+  /* thumb peeking over the top of the neck */
+  const tx = Math.round(pc + 1);
+  aput(tx - 1, 13, '.', SKIN3); aput(tx, 13, '-', SKIN3); aput(tx + 1, 13, '-', SKIN3); aput(tx + 2, 13, '.', SKIN3);
+  aput(tx - 1, 14, '(', SKIN3); aput(tx, 14, '=', skinCo(0.85)); aput(tx + 1, 14, '-', skinCo(0.7)); aput(tx + 2, 14, ')', SKIN3);
+  /* back of the hand under the neck, the wrist, a cuff, then the sleeve heading down and away, fading out */
+  const HW = [[-7.5, 7.5], [-7, 6.8], [-6.2, 5.8], [-5.2, 4.8], [-4.6, 4.2], [-4.6, 4.2], [-5.8, 5.4], [-5.8, 5.4]];
+  for (let k = 0; k < 19; k++) {
+    const w = HW[Math.min(k, 7)], wx = k > 7 ? [-6.2, 5.8] : w, dx = -0.7 * Math.max(0, k - 2), a = k < 9 ? 1 : Math.max(0, 1 - (k - 9) / 10);
+    const kind = k < 6 ? 0 : k < 8 ? 1 : 2;
+    limbRow(pc + wx[0] + dx, pc + wx[1] + dx, KY + k, k === 0 ? '(' : k < 3 ? BS : '/', k === 0 ? ')' : '/', a, k === 0 ? 0.1 : 0, kind, k);
+  }
+  /* fingers: up from the knuckles, over the edge of the neck, onto the strings */
+  for (let f = 3; f >= 0; f--) {
+    const F = FING[f], kx = pc + KN[f], ty = F.rest ? 22 : Math.round(F.y), pressed = F.p > 0.5;
+    const barre = F.bar != null && !F.rest, y0 = barre ? Math.min(22, KY - 2) : ty;   /* a barre lies flat across the strings */
+    const sl = (kx - F.x) / Math.max(1, KY - y0), e = Math.abs(sl) < 0.35 ? '|' : sl > 0 ? BS : '/';
+    for (let y = KY - 1; y > ty; y--) {
+      const cx = y <= y0 ? F.x : F.x + (kx - F.x) * (y - y0) / (KY - y0), ee = y <= y0 ? '|' : e;
+      aput(cx - 1, y, ee, SKIN3); aput(cx, y, '=', skinCo(0.72)); aput(cx + 1, y, ee, SKIN3);
+    }
+    aput(F.x - 1, ty, '(', SKIN3); aput(F.x, ty, pressed ? '@' : 'o', pressed ? '#ffe4cf' : skinCo(0.55)); aput(F.x + 1, ty, ')', SKIN3);
+  }
+}
+const FIST = ['   .-----.   ', '  /:::::::' + BS + '  ', ' (:::::::::) ', '(:::::::::::)', ' ' + BS + ':::::::::/ ', "  '--._.--'  "];
+function drawPickingHand(t, live) {
+  const py = GS.pick.y, px = PICK_X;
+  /* forearm in a sweater sleeve, over the top of the body; it fades out once it leaves the guitar */
+  let kb = 0;
+  const rows = [];
+  for (let k = 0; k < 30; k++) { const y = Math.round(py - 5 - k), c = px - 3 - k * 1.5; rows.push([y, c]); if (BACK[gi(Math.round(c), y)]) kb = k; }
+  rows.forEach(([y, c], k) => {
+    const hw = k < 2 ? 4 : k < 4 ? 5.5 : 6, kind = k < 2 ? 0 : k < 4 ? 1 : 2;
+    limbRow(c - hw, c + hw, y, BS, BS, k <= kb ? 1 : Math.max(0, 1 - (k - kb) / 8), 0, kind, k);
+  });
+  /* fist pinching the pick */
+  FIST.forEach((row, r) => {
+    for (let c = 0; c < row.length; c++) {
+      const ch = row[c]; if (ch === ' ') continue;
+      const x = px - 7 + c, y = Math.round(py) - 6 + r;
+      if (ch === ':') { const u = c / (row.length - 1) * 2 - 1, b = 0.3 + 0.5 * (1 - u * u) - 0.2 * u + 0.1 * (2 - r) / 2; aput(x, y, SK_RAMP[Math.max(0, Math.min(5, Math.floor(b * 6)))], skinCo(b)); }
+      else aput(x, y, ch, SKIN3);
+    }
+  });
+  aput(px - 1, Math.round(py), 'V', hex(hueOf(t * 120), 95, 62));
+}
+
+/* ----- the background that reacts to the music ----- */
+const BG = { cols: 0, rows: 0, cw: 9, ch: 18, f: 15, lv: new Float32Array(256), h: new Float32Array(256), rings: [], notes: [], eq: null, ex: null, mark: null };
+function bgLayout() {
+  BG.f = GL.W < 640 ? 12 : 15;
+  bx.font = FONT(BG.f); BG.cw = bx.measureText('M').width || BG.f * 0.6; BG.ch = BG.f * 1.2;
+  BG.cols = Math.ceil(GL.W / BG.cw); BG.rows = Math.ceil(GL.H / BG.ch);
+  if (BG.lv.length < BG.cols) { BG.lv = new Float32Array(BG.cols); BG.h = new Float32Array(BG.cols); }
+  BG.mark = new Uint8Array(BG.cols * BG.rows);
+  BG.eq = BG.eq || document.createElement('canvas'); BG.eq.width = bcv.width; BG.eq.height = bcv.height; BG.ex = BG.eq.getContext('2d');
+}
+function bodyCenter() {   /* screen position of the guitar body, where ripples start */
+  const lx = (26 - GW / 2) * GL.cw, ly = (18.5 - GH / 2) * GL.ch, c = Math.cos(-GL.theta), s = Math.sin(-GL.theta);
+  return [GL.cx + lx * c - ly * s, GL.cy + lx * s + ly * c];
+}
+function bgRipple(str) { if (BG.rings.length < 6 && !reduce) BG.rings.push({ t0: performance.now() / 1000, s: Math.min(1, str) }); }
+function bgNote() { if (BG.notes.length < 24 && !reduce) { const [x, y] = bodyCenter(); BG.notes.push({ x: x + (R() - 0.5) * 120, y, vx: (R() - 0.5) * 40, vy: -60 - R() * 50, life: 2.2, ch: R() < 0.5 ? '♪' : '♫', hue: GS.hueBase + R() * 60 }); } }
+/* Everything in the background is drawn as whole rows of monospace text in white onto a mask, then tinted in one
+   go with a rainbow gradient that follows the chord (a few dozen fillText calls a frame instead of thousands). */
+function bgDraw(t, dt, live) {
+  const b = bx, W = GL.W, H = GL.H, { cw, ch, cols, rows } = BG, E = BG.ex;
+  b.setTransform(GL.dpr, 0, 0, GL.dpr, 0, 0); b.clearRect(0, 0, W, H);
+  const [ox, oy] = bodyCenter(), hue = GS.hueBase;
+  /* soft glow that breathes with the bass, tinted by the current chord */
+  const glow = 0.04 + 0.3 * Math.pow(AF.bass, 1.6);
+  const rg = b.createRadialGradient(ox, oy, 0, ox, oy, Math.max(W, H) * 0.75);
+  rg.addColorStop(0, `hsla(${hue},90%,55%,${glow.toFixed(3)})`); rg.addColorStop(0.5, `hsla(${hueOf(hue + 40)},90%,45%,${(glow * 0.35).toFixed(3)})`); rg.addColorStop(1, 'hsla(0,0%,0%,0)');
+  b.fillStyle = rg; b.fillRect(0, 0, W, H);
+
+  E.setTransform(GL.dpr, 0, 0, GL.dpr, 0, 0); E.globalCompositeOperation = 'source-over'; E.clearRect(0, 0, W, H);
+  E.font = FONT(BG.f); E.textBaseline = 'top';
+  /* equalizer skyline along the bottom, mirrored faintly at the top */
+  let maxH = 0;
+  for (let c = 0; c < cols; c++) {
+    const band = AF.bands[Math.min(63, Math.floor(c / cols * 64))], v = BG.lv[c] = Math.max(band, BG.lv[c] - dt * 0.9);
+    BG.h[c] = v * rows * 0.42; if (BG.h[c] > maxH) maxH = BG.h[c];
+  }
+  for (let k = 0; k < maxH; k++) {
+    let row = '', top = '', anyT = false;
+    for (let c = 0; c < cols; c++) {
+      const h = BG.h[c];
+      row += k < h ? (k + 1 > h ? '.' : k % 3 === 2 ? ':' : '|') : ' ';
+      if (k < h * 0.5) { top += k + 1 > h * 0.5 ? "'" : '|'; anyT = true; } else top += ' ';
+    }
+    const a = 1 - k / (rows * 0.42 + 1);
+    E.fillStyle = `rgba(255,255,255,${(0.14 + 0.4 * a).toFixed(2)})`; E.fillText(row, 0, H - (k + 1) * ch);
+    if (anyT) { E.fillStyle = `rgba(255,255,255,${(0.05 + 0.13 * a).toFixed(2)})`; E.fillText(top, 0, k * ch); }
+  }
+  /* ripples from the guitar body on strums */
+  const now = performance.now() / 1000, mk = BG.mark;
+  BG.rings = BG.rings.filter(r => now - r.t0 < 1.8);
+  for (const r of BG.rings) {
+    const age = now - r.t0, rad = 40 + age * Math.max(W, H) * 0.55, fade = r.s * (1 - age / 1.8);
+    if (fade <= 0.02) continue;
+    mk.fill(0);
+    let y0 = rows, y1 = -1;
+    const n = Math.ceil(2 * Math.PI * rad / cw);
+    for (let j = 0; j < n; j++) {
+      const a = j / n * 2 * Math.PI, cx = Math.floor((ox + Math.cos(a) * rad) / cw), cy = Math.floor((oy + Math.sin(a) * rad * 0.8) / ch);
+      if (cx < 0 || cy < 0 || cx >= cols || cy >= rows) continue;
+      mk[cy * cols + cx] = 1; if (cy < y0) y0 = cy; if (cy > y1) y1 = cy;
+    }
+    const sym = fade > 0.5 ? 'o' : fade > 0.25 ? '*' : '.';
+    E.fillStyle = `rgba(255,255,255,${(fade * 0.6).toFixed(3)})`;
+    for (let y = y0; y <= y1; y++) {
+      let row = '', last = -1;
+      for (let x = 0; x < cols; x++) if (mk[y * cols + x]) { row += ' '.repeat(x - last - 1) + sym; last = x; }
+      if (row) E.fillText(row, 0, y * ch);
+    }
+  }
+  /* tint the mask: a rainbow that starts at the chord's colour and drifts */
+  E.globalCompositeOperation = 'source-in';
+  const lg = E.createLinearGradient(0, 0, W, 0);
+  for (let j = 0; j <= 6; j++) lg.addColorStop(j / 6, `hsl(${hueOf(hue + j * 22 - t * 20).toFixed(0)},88%,${(52 + 14 * AF.lvl).toFixed(0)}%)`);
+  E.fillStyle = lg; E.fillRect(0, 0, W, H);
+  E.globalCompositeOperation = 'source-over';
+  b.setTransform(1, 0, 0, 1, 0, 0); b.drawImage(BG.eq, 0, 0); b.setTransform(GL.dpr, 0, 0, GL.dpr, 0, 0);
+  /* music notes floating up */
+  BG.notes = BG.notes.filter(n => (n.life -= dt) > 0);
+  if (BG.notes.length) { b.font = FONT(BG.f * 1.4); b.textBaseline = 'top'; }
+  for (const n of BG.notes) {
+    n.x += n.vx * dt; n.y += n.vy * dt;
+    b.fillStyle = `hsla(${hueOf(n.hue).toFixed(0)},90%,70%,${Math.min(1, n.life / 1.2).toFixed(3)})`;
+    b.fillText(n.ch, n.x, n.y);
+  }
+}
+gLayout();
+let gT;
+addEventListener('resize', () => { clearTimeout(gT); gT = setTimeout(gLayout, 120); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(gLayout);
+
 /* ================= page-wide ASCII snowfall (in front of everything) ================= */
 const snowEl = document.getElementById('snow'), sx = snowEl.getContext('2d');
 const SNOW_COL = ['#3d4250', '#8d96ab', '#f2f6ff'], DEPTH = [0.3, 0.6, 1];
@@ -1144,7 +1749,9 @@ function skyBuild() {
   const s = tf && tf !== 'none' ? new DOMMatrixReadOnly(tf).a : 1;
   const mr = mainEl.getBoundingClientRect();
   const rel = el => { const r = el.getBoundingClientRect(); return { x: (r.left - mr.left) / s, y: (r.top - mr.top) / s, w: r.width / s, h: r.height / s }; };
-  const W = mainEl.clientWidth, H = Math.max(100, Math.round(rel(sceneEl).y));
+  const top = Math.round(rel(document.querySelector('.hero')).y);
+  const W = mainEl.clientWidth, H = Math.max(100, Math.round(rel(sceneEl).y) - top);
+  skyEl.style.top = top + 'px';
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   skyEl.width = Math.round(W * dpr); skyEl.height = Math.round(H * dpr);
   skyEl.style.height = H + 'px';
@@ -1153,7 +1760,8 @@ function skyBuild() {
   SKY.cw = fs * 0.6; SKY.chh = fs * 1.2;
   kx.font = fs + 'px "JetBrains Mono", Consolas, Menlo, monospace'; kx.textBaseline = 'top';
   SKY.cols = Math.floor(W / SKY.cw); SKY.rows = Math.floor(H / SKY.chh);
-  const tco = rel(document.getElementById('tco')), tree = rel(document.getElementById('tree'));
+  const relS = el => { const r = rel(el); r.y -= top; return r; };
+  const tco = relS(document.getElementById('tco')), tree = relS(document.getElementById('tree'));
   const blocked = (px, py) => {
     if (px > tco.x - 8 && px < tco.x + tco.w + 8 && py > tco.y - 8 && py < tco.y + tco.h + 8) return true;
     if (py > tree.y - 24 && py < tree.y + tree.h + 8) {
@@ -1227,9 +1835,10 @@ addEventListener('resize', () => { clearTimeout(skyT); skyT = setTimeout(skyBuil
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(skyBuild);
 
 /* ================= loop + visibility ================= */
-let heroOn = true, sceneOn = false, skyOn = true, deckOn = false, lastL = 0, lastS = 0, lastF = 0, lastK = 0, lastD = 0;
+let heroOn = false, sceneOn = false, skyOn = false, deckOn = false, stageOn = true, lastL = 0, lastS = 0, lastF = 0, lastK = 0, lastD = 0, lastG = 0;
 const io = new IntersectionObserver(es => es.forEach(e => {
-  if (e.target === sceneEl) sceneOn = e.isIntersecting;
+  if (e.target === stageEl) stageOn = e.isIntersecting;
+  else if (e.target === sceneEl) sceneOn = e.isIntersecting;
   else if (e.target === skyEl) skyOn = e.isIntersecting;
   else if (e.target === deckEl) deckOn = e.isIntersecting;
   else heroOn = e.isIntersecting;
@@ -1238,8 +1847,10 @@ io.observe(document.getElementById('tree'));
 io.observe(sceneEl);
 io.observe(skyEl);
 io.observe(deckEl);
+io.observe(stageEl);
 function loop(now) {
   const t = now / 1000;
+  if (stageOn && now - lastG > 30) { gDraw(t, Math.min(0.1, (now - lastG) / 1000)); lastG = now; }
   if (heroOn && now - lastL > 70) { lightTick(t); lastL = now; }
   if (sceneOn && now - lastS > 83) { SC.tick(t); lastS = now; }
   if (skyOn && now - lastK > 80) { skyTick(t); lastK = now; }
@@ -1257,7 +1868,7 @@ function enter() {
   root.classList.add('entered');
   gate.classList.add('open');
   setTimeout(() => { gate.hidden = true; }, 1000);
-  load(Math.floor(Math.random() * TRACKS.length), true);   /* the click lets the browser start audio */
+  load(0, true);   /* Splash Sunny first; the click lets the browser start audio */
 }
 gate.addEventListener('click', enter);
 deckEl.addEventListener('click', e => {
@@ -1270,21 +1881,6 @@ deckEl.addEventListener('click', e => {
 try { gate.focus({ preventScroll: true }); } catch (e) {}
 addEventListener('scroll', () => { if (scrollY > 30) root.classList.add('scrolled'); }, { passive: true });
 })();
-</script>
-<script>
-/* visit log: sends page views (with load timing) and clicks to the tco.baby log server, which adds the ip, location, network, browser + edge details */
-(() => { try {
-  const API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://127.0.0.1:8787' : 'https://tco-log.testskidoodle.workers.dev';
-  const rid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
-  const keep = (st, k) => { try { let v = st.getItem(k); if (!v) { v = rid(); st.setItem(k, v); } return v; } catch (e) { return rid(); } };
-  const vid = keep(localStorage, 'tco.vid'), sid = keep(sessionStorage, 'tco.sid');
-  const send = (t, n, extra) => { try { const b = JSON.stringify(Object.assign({ t, n, vid, sid, h: location.host, s: location.protocol.replace(':', ''), u: location.pathname + location.search + location.hash, p: location.pathname, r: document.referrer || '', wd: navigator.webdriver ? 1 : 0 }, extra || {})); const bk = () => { try { if (navigator.sendBeacon) navigator.sendBeacon(API + '/e', b); } catch (e) {} }; if (window.fetch) fetch(API + '/e', { method: 'POST', body: b, keepalive: true, mode: 'no-cors' }).catch(bk); else bk(); } catch (e) {} };
-  const pv = () => { const n = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {}; send('pageview', 'page_view', { nav: { type: n.type || '', proto: n.nextHopProtocol || '', status: n.responseStatus || 0, ctype: n.contentType || document.contentType || '', bytes: Math.round(n.transferSize || 0), dur: Math.round((n.loadEventEnd || n.domComplete || performance.now()) - (n.startTime || 0)), ttfb: Math.round((n.responseStart || 0) - (n.requestStart || 0)), cache: n.deliveryType === 'cache' || (n.transferSize === 0 && n.encodedBodySize > 0) ? 'browser-cache' : n.transferSize ? 'network' : '' } }); };
-  if (document.readyState === 'complete') setTimeout(pv, 0); else addEventListener('load', () => setTimeout(pv, 0), { once: true });
-  const on = (sel, name) => { const el = document.querySelector(sel); if (el) el.addEventListener('click', () => send('interaction', name), { passive: true }); };
-  on('#gate', 'enter_site'); on('#m-play', 'play_pause'); on('#m-next', 'next_track'); on('#m-prev', 'prev_track'); on('#chip', 'play_pause');
-  on('#m-spotify', 'open_spotify'); on('#sign .tg', 'open_telegram'); on('.login-link', 'open_login');
-} catch (e) {} })();
 </script>
 
 </html>
